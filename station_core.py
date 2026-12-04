@@ -627,7 +627,7 @@ class StationCore:
                     LOG.warning("Command %s failed (%s)",op,type(error).__name__)
                 result={"ok":False,"error":str(error) if isinstance(error,ValueError) else "Aktion fehlgeschlagen."}
             # Only replay bounded mutations. Never cache report copies or secrets.
-            if key and op not in ("state","history","report.get","report.view","people","templates","draft.editor"):
+            if key and op not in ("state","history","report.get","report.view","people","templates","device.suggestions","draft.editor"):
                 if len(self.completed)>=256:
                     self.completed.popitem(last=False)
                 self.completed[(source,key)]=result
@@ -640,6 +640,8 @@ class StationCore:
             return self.history()
         if op=="people":
             return self.operators.examiners(include_inactive=True)[:100]
+        if op=="device.suggestions":
+            return self.operators.suggestions(self.language,self.config["professional"])
         if op=="templates":
             return self.operators.appliances(self.language)
         if op=="report.get":
