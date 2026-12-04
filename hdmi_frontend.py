@@ -31,7 +31,7 @@ ROOT=Path(__file__).resolve().parent
 NATIVE=ROOT/"hmi/native/pictures"
 
 ACTIVE=("guide","waiting","review")
-PASSIVE={"state","history","people","templates","report.get","report.link","system.info","draft.editor","personality.pet","personality.treat"}
+PASSIVE={"update.activity","state","history","people","templates","report.get","report.link","system.info","draft.editor","personality.pet","personality.treat"}
 STYLE="""
 QWidget { background: #101923; color: #edf4f8; font-family: 'DejaVu Sans'; font-size: 16px; }
 QFrame[card="true"] { background: #182838; border: 1px solid #2d4354; border-radius: 12px; }
@@ -168,6 +168,7 @@ class Surface(QWidget):
         self.next_info=0
         self.review_page=0
         self.last_input=monotonic()
+        self.next_update_heartbeat=0
         self.blanked=False
         self.backlight=None
         self.applied_brightness=None
@@ -274,6 +275,7 @@ class Surface(QWidget):
         if event.type() in (QEvent.KeyPress,QEvent.MouseButtonPress,QEvent.TouchBegin,QEvent.Wheel):
             # In a deployed kiosk there is one surface per process.
             self.last_input=monotonic()
+            self.next_update_heartbeat=0
             if self.blanked:
                 self.blank.hide()
                 self.blanked=False
@@ -299,6 +301,12 @@ class Surface(QWidget):
             except (OSError,ValueError):
                 self.notify("PDF konnte nicht gespeichert werden.")
             self.export_job=None
+        if monotonic()>=self.next_update_heartbeat:
+            self.next_update_heartbeat=monotonic()+5
+            idle=(self.connected and self.view=="work" and not self.overlay and not self.interacting
+                  and not self.sync_pending and not self.export_job and not self.editor_draft
+                  and (self.state.get("draft") or {}).get("stage") in (None,"report"))
+            self.call("update.activity",{"idle":bool(idle and monotonic()-self.last_input>=5)})
         config=self.state.get("settings",{})
         if config:
             self.dim(config["brightness"])
