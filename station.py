@@ -108,6 +108,10 @@ def receipt(report, settings=None):
             bold+line(t("FMI Printstation"))+normal+line(t("Repair Café Riehen | Entwicklung"))+left+tail)
 
 def send(host, port, data):
+    import os
+    if os.environ.get("FMI_EPSON_MONITORED") == "1":
+        from epson_transport import send_monitored
+        return send_monitored(host, port, data)
     with socket.create_connection((host, port), timeout=5) as conn:
         conn.sendall(data)
 
