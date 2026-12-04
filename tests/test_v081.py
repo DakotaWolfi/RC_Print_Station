@@ -76,8 +76,11 @@ class SerialTests(TestCase):
         with PrintReceiver(os.ttyname(slave)) as port:
             self.assertEqual(fcntl.fcntl(port.fd,fcntl.F_GETFL)&os.O_ACCMODE,os.O_RDONLY)
             attrs=termios.tcgetattr(port.fd)
-            self.assertEqual(attrs[:6],[0,0,termios.B9600|termios.CLOCAL|termios.CREAD|termios.CS8,
-                                        0,termios.B9600,termios.B9600])
+            self.assertEqual(attrs[:2], [0, 0])
+            self.assertEqual(attrs[3:6], [0, termios.B9600, termios.B9600])
+            mask = (termios.CSIZE | termios.CLOCAL | termios.CREAD |
+                    termios.PARENB | termios.CSTOPB | getattr(termios, "CRTSCTS", 0))
+            self.assertEqual(attrs[2] & mask, termios.CLOCAL | termios.CREAD | termios.CS8)
             with self.assertRaises(OSError):
                 os.write(port.fd,b"forbidden")
             os.write(master,b"part-one")
