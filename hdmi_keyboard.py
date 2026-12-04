@@ -26,7 +26,7 @@ class AddressValidator(QValidator):
 
 class Keyboard(QWidget):
     finished=pyqtSignal(int)
-    def __init__(self, parent, title, value, limit, secret=False, mode="text", *, embedded=False):
+    def __init__(self, parent, title, value, limit, secret=False, mode="text", *, embedded=False, device_suggestions=False):
         super().__init__(parent,Qt.Widget if embedded else Qt.Dialog)
         self.embedded=embedded
         self.code=0
@@ -35,6 +35,8 @@ class Keyboard(QWidget):
         self.setStyleSheet(parent.styleSheet())
         self.t = parent.t
         self.mode = mode
+        self.device_suggestions = device_suggestions and not secret
+        self.known_devices = []
         self.layer = 0
         self.upper = False
         self.caps = False
@@ -46,6 +48,20 @@ class Keyboard(QWidget):
         title_label.setProperty("section", True)
         title_label.setWordWrap(True)
         layout.addWidget(title_label)
+        self.mascot = None
+        if not secret and not parent.state.get("settings", {}).get("professional"):
+            from hdmi_personality import load_sprite
+            self.mascot = QLabel()
+            self.mascot.setAlignment(Qt.AlignCenter)
+            self.mascot.setMinimumHeight(0)
+            self.mascot.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Ignored)
+            self.mascot.setMaximumHeight(180)
+            self.mascot_art = {name: load_sprite(name) for name in ("idle", "happy")}
+            self.mascot_timer = QTimer(self, singleShot=True, interval=600)
+            self.mascot_timer.timeout.connect(lambda: self.show_mascot("idle"))
+            layout.addWidget(self.mascot, 1)
+        else:
+            layout.addStretch(1)
         entry = QHBoxLayout()
         self.edit = QLineEdit(value)
         self.edit.setMaxLength(limit)
@@ -72,6 +88,11 @@ class Keyboard(QWidget):
             self.eye = eye
             entry.addWidget(eye)
         layout.addLayout(entry)
+        self.suggestion_row = QWidget()
+        self.suggestions = QHBoxLayout(self.suggestion_row)
+        self.suggestions.setContentsMargins(0, 0, 0, 0)
+        self.suggestion_row.hide()
+        layout.addWidget(self.suggestion_row)
         self.accents=QHBoxLayout()
         self.accent_row=QWidget()
         self.accent_row.setLayout(self.accents)
@@ -80,7 +101,6 @@ class Keyboard(QWidget):
         self.grid = QGridLayout()
         self.grid.setSpacing(2)
         layout.addLayout(self.grid)
-        layout.addStretch(1)
         actions = QHBoxLayout()
         cancel=self.key(self.t("Abbrechen"), self.reject)
         cancel.setMinimumHeight(48)
@@ -92,11 +112,44 @@ class Keyboard(QWidget):
         layout.addLayout(actions)
         self.edit.returnPressed.connect(self.accept)
         self.edit.textChanged.connect(self.validate)
+        self.edit.textChanged.connect(self.typing_changed)
         self.rebuild()
         self.validate()
         self.edit.setFocus()
         if not embedded:
             self.resize(min(parent.width() - 4, 1000), parent.height() - 12)
+
+    def show_mascot(self, name):
+        if self.mascot is not None:
+            pix = self.mascot_art[name]
+            if not pix.isNull():
+                self.mascot.setPixmap(pix.scaled(120, max(1, min(120, self.mascot.height())), Qt.KeepAspectRatio, Qt.SmoothTransformation))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.show_mascot("idle")
+
+    def set_known_devices(self, rows):
+        if self.device_suggestions:
+            self.known_devices = list(dict.fromkeys(row[0] for row in rows if isinstance(row, (list, tuple)) and row and isinstance(row[0], str)))
+            self.refresh_suggestions()
+
+    def typing_changed(self, _text):
+        if self.mascot is not None:
+            self.show_mascot("happy")
+            self.mascot_timer.start()
+        self.refresh_suggestions()
+
+    def refresh_suggestions(self):
+        while self.suggestions.count():
+            widget = self.suggestions.takeAt(0).widget()
+            widget.hide()
+            widget.deleteLater()
+        prefix = self.edit.text().strip().casefold()
+        matches = [name for name in self.known_devices if prefix and name.casefold().startswith(prefix) and name.casefold() != prefix and len(name) <= self.edit.maxLength()][:3]
+        for name in matches:
+            self.suggestions.addWidget(self.key(name, lambda name=name: self.edit.setText(name)))
+        self.suggestion_row.setVisible(bool(matches))
 
     def validate(self):
         acceptable = self.edit.hasAcceptableInput() and (self.mode != "number" or self.edit.text().isascii()
