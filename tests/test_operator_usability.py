@@ -2,6 +2,7 @@ from contextlib import closing
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import unittest
 
 from benning_guide import Guide, STEPS
@@ -61,6 +62,19 @@ class OperatorStoreTests(unittest.TestCase):
         self.assertIn("FLAG-Scheinwerfer",de)
         self.assertNotIn("FLAG-Scheinwerfer",dict(self.people.suggestions("de",professional=True)))
         self.assertNotIn("Zeitmaschine",dict(self.people.appliances("de")))
+
+    def test_local_catalogue_reload_and_invalid_override(self):
+        path=self.path.with_name("local.json")
+        with patch("operator_store.LOCAL_CATALOGUE",path):
+            path.write_text(json.dumps({"version":1,"devices":[
+                {"de":"Messuhr","en":"Dial indicator","aliases":["Dial gauge"]}]}),encoding="utf-8")
+            self.assertIn("Dial gauge",dict(self.people.suggestions("en"))["Dial indicator"])
+            path.write_text(json.dumps({"version":1,"devices":[
+                {"de":"Messuhr","en":"Dial indicator","aliases":["Gauge"]}]}),encoding="utf-8")
+            self.assertIn("Gauge",dict(self.people.suggestions("en"))["Dial indicator"])
+            path.write_text("{broken",encoding="utf-8")
+            self.assertNotIn("Dial indicator",dict(self.people.suggestions("en")))
+            self.assertIn("Kettle",dict(self.people.suggestions("en")))
 
     def test_blank_optional_csv_fields_do_not_invalidate_pass(self):
         self.store.import_bytes(EXAMPLES,"usb")
