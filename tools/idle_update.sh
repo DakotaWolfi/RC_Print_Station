@@ -32,7 +32,7 @@ with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as s:
 claim update.claim || exit 0
 # A short notice window permits a last-minute operator input to cancel.
 sleep 3
-claim update.confirm || exit 0
+claim update.confirm || { claim update.release || true; exit 0; }
 restart() { systemctl start rc-printstation.service rc-printstation-admin.service rc-printstation-hdmi.service; }
 trap restart EXIT
 systemctl stop "${units[@]}"
