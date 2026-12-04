@@ -78,6 +78,9 @@ class StationCore:
         self.power=power or self.system_power
         self.lock=RLock()
         self.sequence=0
+        self.update_idle_since=None
+        self.update_heartbeat=0
+        self.update_claim_until=0
         self.epoch=uuid4().hex
         self.completed=OrderedDict()
         self.editors={}
@@ -554,6 +557,28 @@ class StationCore:
             try:
                 if request.get("epoch",self.epoch)!=self.epoch:
                     raise ValueError("Die Station wurde neu gestartet.")
+                now=monotonic()
+                if op=="update.activity":
+                    if args.get("idle") is True:
+                        if self.update_idle_since is None:
+                            self.update_idle_since=now
+                        self.update_heartbeat=now
+                    else:
+                        self.update_idle_since=None
+                        self.update_heartbeat=now
+                    return {"ok":True,"data":{}}
+                if op=="update.claim":
+                    ready=(self.update_idle_since is not None and now-self.update_idle_since>=300
+                           and now-self.update_heartbeat<15 and self.phase in (None,"report")
+                           and not self.jobs and not self.editors
+                           and self.receiver.status.state not in ("receiving","reset-pending"))
+                    if ready:
+                        self.update_claim_until=now+60
+                    return {"ok":True,"data":{"claimed":bool(ready)}}
+                if op not in ("state","system.info"):
+                    if now<self.update_claim_until:
+                        raise ValueError("Software update in progress.")
+                    self.update_idle_since=None
                 if key and (source,key) in self.completed:
                     return self.completed[(source,key)]
                 if op=="state":
