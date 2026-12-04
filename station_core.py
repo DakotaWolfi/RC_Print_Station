@@ -560,7 +560,7 @@ class StationCore:
                 now=monotonic()
                 if op=="update.activity":
                     if args.get("idle") is True:
-                        if self.update_idle_since is None:
+                        if self.update_idle_since is None or now-self.update_heartbeat>=15:
                             self.update_idle_since=now
                         self.update_heartbeat=now
                     else:
@@ -568,13 +568,18 @@ class StationCore:
                         self.update_heartbeat=now
                     return {"ok":True,"data":{}}
                 if op=="update.claim":
-                    ready=(self.update_idle_since is not None and now-self.update_idle_since>=300
+                    ready=(now>=self.update_claim_until and self.update_idle_since is not None and now-self.update_idle_since>=300
                            and now-self.update_heartbeat<15 and self.phase in (None,"report")
                            and not self.jobs and not self.editors
                            and self.receiver.status.state not in ("receiving","reset-pending"))
                     if ready:
                         self.update_claim_until=now+60
                     return {"ok":True,"data":{"claimed":bool(ready)}}
+                if op=="update.confirm":
+                    return {"ok":True,"data":{"claimed":bool(now<self.update_claim_until
+                        and self.update_idle_since is not None and now-self.update_heartbeat<15
+                        and self.phase in (None,"report") and not self.jobs and not self.editors
+                        and self.receiver.status.state not in ("receiving","reset-pending"))}}
                 if op not in ("state","system.info"):
                     if now<self.update_claim_until:
                         raise ValueError("Software update in progress.")
@@ -947,7 +952,7 @@ class StationCore:
                 for row in visible_measurements(original) if row["name"]=="Kabel"]
         import_source=state.source or self.receiver.mode
         art,body=WAIT_BODY.get(import_source,WAIT_BODY["usb"])
-        return {"format":FORMAT,"epoch":self.epoch,"sequence":self.sequence,"language":self.language,
+        return {"maintenance":monotonic()<self.update_claim_until,"format":FORMAT,"epoch":self.epoch,"sequence":self.sequence,"language":self.language,
                 "settings":dict(self.config,printer_host=self.endpoint()[0],printer_port=self.endpoint()[1],tester_mode=self.receiver.mode),
                 "draft":dict(self.draft) if self.draft else None,"guide":guide,
                 "report_language":self.report_language() if self.draft else self.language,
