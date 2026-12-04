@@ -522,8 +522,8 @@ class Surface(QWidget):
     def question(self,title,action):
         return self.dialog("Bestätigen",title,action)
 
-    def enter_text(self,title,value,limit,callback,secret=False,mode="text",closed=None):
-        editor=Keyboard(self,self.t(title),value,limit,secret,mode,embedded=True)
+    def enter_text(self,title,value,limit,callback,secret=False,mode="text",closed=None,device_suggestions=False):
+        editor=Keyboard(self,self.t(title),value,limit,secret,mode,embedded=True,device_suggestions=device_suggestions)
         def finish(accepted):
             try:
                 if accepted:
@@ -539,6 +539,8 @@ class Surface(QWidget):
             return
         editor.edit.setFocus()
         editor.edit.selectAll()
+        if device_suggestions:
+            self.call("templates",callback=lambda rows:editor.set_known_devices(rows) if self.overlay is editor else None)
 
     def select(self,title,values,current,callback):
         pane=QWidget(self)
@@ -585,7 +587,7 @@ class Surface(QWidget):
                 self.editor_draft=None
                 self.call("draft.editor",{"active":False,**lease})
             self.enter_text(title,value,limit,lambda text:self.edit(key,value,text,ref),
-                            mode="ticket" if key=="ticket" else "text",closed=release)
+                            mode="ticket" if key=="ticket" else "text",closed=release,device_suggestions=key=="device")
         def open_editor():
             if self.overlay or self.editor_draft:
                 return
