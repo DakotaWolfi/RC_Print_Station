@@ -52,6 +52,9 @@ CREATE TABLE IF NOT EXISTS examiners(
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE,
     active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)), last_used TEXT
 );
+CREATE TABLE IF NOT EXISTS unknown_devices(
+    name_key TEXT PRIMARY KEY, description TEXT NOT NULL, occurrences INTEGER NOT NULL DEFAULT 1
+);
 CREATE TABLE IF NOT EXISTS recent_appliances(
     name_key TEXT PRIMARY KEY, description TEXT NOT NULL, last_used TEXT NOT NULL
 );
@@ -104,6 +107,11 @@ class Operators:
             raise ValueError("Prüfperson ist nicht mehr aktiv. Bitte neu wählen.")
         return row["name"]
 
+    def unknown_devices(self):
+        with closing(self.db()) as conn:
+            return {"version":1,"unknown_devices":[dict(row) for row in conn.execute(
+                "SELECT description, occurrences FROM unknown_devices ORDER BY occurrences DESC,name_key")]}
+
     def suggestions(self,language="de",professional=False):
         other="de" if language=="en" else "en"
         rows=[(label,[label]) for label,recent in self.appliances(language) if recent]
@@ -153,7 +161,17 @@ class Operators:
         return result
 
 
-def record_use(conn,description,examiner_id,timestamp):
+def record_use(conn,description,examiner_id,timestamp,*,discover=True):
+    if discover:
+        try:
+            known={name_key(name) for row in device_catalogue() for name in (row["de"],row["en"],*row["aliases"])}
+        except (OSError,ValueError):
+            LOG.warning("Skipping device discovery: catalogue unavailable")
+        else:
+            key=name_key(description)
+            if key and key not in known:
+                conn.execute("""INSERT INTO unknown_devices(name_key,description,occurrences) VALUES(?,?,1)
+                    ON CONFLICT(name_key) DO UPDATE SET occurrences=occurrences+1""",(key,description.strip()))
     conn.execute("""INSERT INTO recent_appliances(name_key,description,last_used) VALUES(?,?,?)
         ON CONFLICT(name_key) DO UPDATE SET description=excluded.description,last_used=excluded.last_used""",
         (name_key(description),description,timestamp))
