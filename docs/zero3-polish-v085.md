@@ -106,3 +106,16 @@ the station user, restarts existing services, and leaves system settings
 and service overrides unchanged. It does not perform automatic database
 restore or dependency installation. Only publish deployment-compatible
 changes to main.
+
+## Device autocomplete catalogue
+
+Edit `data/device_catalogue.json` in Git for shared catalogue changes, or
+`/etc/rc-printstation/device_catalogue.local.json` for station-local additions.
+Both use {"version":1,"devices":[{"de":"Wasserkocher","en":"Kettle","aliases":["Electric kettle"]}]}.
+Optional novelty:true hides predefined joke entries in Professional Mode.
+Local entries replace matching German names, and are read when suggestions
+are requested; no restart is needed. Malformed local files are ignored and
+logged. Use atomic file replacement when editing. The local file is outside
+Git and survives updates. No API calls or keys are required. Optional future
+AI-assisted suggestions must be explicitly approved and must not affect
+measurement interpretation or test procedures.
