@@ -48,3 +48,61 @@ delay startup; measure this on the board.
 Before deployment verify wolf display, keyboard size, touch alignment,
 BENNING import and Epson printing on the actual Zero 3. Keep the previous
 working checkout and a consistent SQLite backup.
+
+
+## Scheduled idle updates (HDMI-only, opt-in)
+
+Prefer this timer over the boot-only updater on the dedicated Zero 3. Do not
+enable until regression tests and physical acceptance pass. The backend
+requires five minutes of continuous idle eligibility and fresh HDMI
+heartbeats, and rejects active drafts, receiver transfers and running jobs.
+It rechecks after a three-second maintenance notice. Input during the
+notice cancels the reservation. This is not a guarantee against a new
+unsolicited serial transmission starting during shutdown; do not enable
+automatic updates where the tester sends unattended measurements. Web and
+Nextion deployments are deliberately excluded until their activity tracking
+is integrated.
+
+Install the reviewed wrapper as root-owned code outside the Git checkout:
+
+```bash
+sudo install -o root -g root -m 0755 tools/idle_update.sh /usr/local/sbin/fmi-idle-update
+```
+
+Use /etc/systemd/system/rc-printstation-idle-update.service:
+
+```ini
+[Unit]
+Description=FMI idle software update
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/fmi-idle-update jenna /home/jenna/RC_Print_Station /home/jenna/.local/share/rc-printstation/station.sqlite3
+TimeoutStartSec=180
+```
+
+Use /etc/systemd/system/rc-printstation-idle-update.timer:
+
+```ini
+[Unit]
+Description=Check FMI software updates every ten minutes
+
+[Timer]
+OnBootSec=10min
+OnUnitInactiveSec=10min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target
+```
+
+After main is validated and deployed, disable the boot-only service if
+installed, reload systemd and enable the timer with
+`sudo systemctl enable --now rc-printstation-idle-update.timer`.
+Inspect logs using `journalctl -u rc-printstation-idle-update.service`.
+The wrapper backs up SQLite before updating, runs Git and import checks as
+the station user, restarts existing services, and leaves system settings
+and service overrides unchanged. It does not perform automatic database
+restore or dependency installation. Only publish deployment-compatible
+changes to main.
