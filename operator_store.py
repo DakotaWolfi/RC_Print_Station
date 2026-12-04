@@ -1,81 +1,51 @@
 """Persistent examiner directory and appliance history for the station."""
 from contextlib import closing
 import json
+import logging
+from pathlib import Path
 from unicodedata import normalize
 
-from i18n import tr
+CATALOGUE=Path(__file__).resolve().parent/"data/device_catalogue.json"
+LOCAL_CATALOGUE=Path("/etc/rc-printstation/device_catalogue.local.json")
+LOG=logging.getLogger(__name__)
 
-APPLIANCES=("Kaffeemaschine","Wasserkocher","Leuchte","Bügeleisen","Haartrockner",
-            "Ventilator","Küchengerät","Heizgerät",
-            "Klimagerät",
-            "Bohrmaschine",
-            "Netzteil",
-            "CD-Player",
-            "Verstärker",
-            "PC",
-            "Drucker",
-            "Warmwasserboiler",
-            "Mixer",
-            "Stabmixer",
-            "Staubsauger",
-            "Toaster",
-            "Mikrowelle",
-            "Küchenmaschine",
-            "Handrührgerät",
-            "Espressomaschine",
-            "Kaffeemühle",
-            "Waffeleisen",
-            "Sandwichmaker",
-            "Reiskocher",
-            "Heissluftfritteuse",
-            "Elektrogrill",
-            "Nähmaschine",
-            "Dampfbügeleisen",
-            "Rasierer",
-            "Elektrische Zahnbürste",
-            "Glätteisen",
-            "Radio",
-            "Plattenspieler",
-            "Kassettenrekorder",
-            "DVD-Player",
-            "Lautsprecher",
-            "Fernseher",
-            "Monitor",
-            "Laptop",
-            "Scanner",
-            "Ladegerät",
-            "Akkuschrauber",
-            "Schleifmaschine",
-            "Stichsäge",
-            "Lötkolben",
-            "Heissklebepistole",
-            "Heizlüfter",
-            "Luftbefeuchter",
-            "Luftentfeuchter",
-            "Luftreiniger",
-            "Tischventilator",
-            "Standventilator",
-            "Schreibtischlampe",
-            "Stehlampe",
-            "Verlängerungskabel",
-            "Steckdosenleiste",
-            "Kühlschrank",
-            "Gefrierschrank",
-            "Waschmaschine",
-            "Geschirrspüler",
-            "Wäschetrockner",
-            "Pumpe",
-            "Aquariumpumpe",
-            "Spielzeug",
-            "Uhr",
-            "Aktenvernichter",
-            "Laminiergerät",
-            "Haarschneider",
-            "Dampfreiniger",
-            "Dörrautomat",
-            "Entsafter",
-            "Eierkocher")
-NOVELTY_APPLIANCES=("FLAG-Scheinwerfer","Zeitmaschine","Wolfs-Awoo-Verstärker")
+def read_catalogue(path):
+    doc=json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(doc,dict) or doc.get("version")!=1 or not isinstance(doc.get("devices"),list):
+        raise ValueError("Invalid device catalogue schema")
+    rows=[]
+    for row in doc["devices"]:
+        if not isinstance(row,dict):
+            raise ValueError("Invalid device entry")
+        for lang in ("de","en"):
+            value=row.get(lang)
+            if not isinstance(value,str) or not value.strip() or len(value)>64 or not value.isprintable():
+                raise ValueError("Invalid device name")
+        aliases=row.get("aliases",[])
+        if not isinstance(aliases,list) or any(not isinstance(a,str) or not a.strip() or len(a)>128 or not a.isprintable() for a in aliases):
+            raise ValueError("Invalid device aliases")
+        if not isinstance(row.get("novelty",False),bool):
+            raise ValueError("Invalid novelty flag")
+        rows.append(dict(row,aliases=aliases))
+    return rows
+
+def device_catalogue():
+    rows=read_catalogue(CATALOGUE)
+    try:
+        extra=read_catalogue(LOCAL_CATALOGUE)
+    except FileNotFoundError:
+        extra=[]
+    except (OSError,ValueError):
+        LOG.warning("Ignoring invalid local device catalogue",exc_info=True)
+        extra=[]
+    merged={row["de"].casefold():row for row in rows}
+    for row in extra:
+        merged[row["de"].casefold()]=row
+    return list(merged.values())
+
+# Compatibility for older consumers and tests. Runtime reads the JSON on demand.
+APPLIANCES=tuple(row["de"] for row in read_catalogue(CATALOGUE) if not row.get("novelty"))
+NOVELTY_APPLIANCES=tuple(row["de"] for row in read_catalogue(CATALOGUE) if row.get("novelty"))
 
 SCHEMA="""
 CREATE TABLE IF NOT EXISTS examiners(
@@ -137,8 +107,15 @@ class Operators:
     def suggestions(self,language="de",professional=False):
         other="de" if language=="en" else "en"
         rows=[(label,[label]) for label,recent in self.appliances(language) if recent]
-        for key in APPLIANCES + (() if professional else NOVELTY_APPLIANCES):
-            rows.append((tr(language,key),[tr(language,key),tr(other,key)]))
+        language="en" if language=="en" else "de"
+        catalogue=device_catalogue()
+        if professional:
+            novelty={name_key(row[lang]) for row in catalogue if row.get("novelty") for lang in ("de","en")}
+            rows=[(label,aliases) for label,aliases in rows if name_key(label) not in novelty]
+        for row in catalogue:
+            if professional and row.get("novelty"):
+                continue
+            rows.append((row[language],list(dict.fromkeys([row[language],row[other],*row["aliases"]]))))
         return rows
 
     def appliances(self,language="de"):
@@ -166,8 +143,14 @@ class Operators:
                         if len(recent)==8:
                             break
         keys={name_key(value) for value in recent}
-        templates=[tr(language,label) for label in APPLIANCES]
-        return [(label,True) for label in recent]+[(label,False) for label in templates if name_key(label) not in keys]
+        language="en" if language=="en" else "de"
+        templates=[row[language] for row in device_catalogue() if not row.get("novelty")]
+        result=[(label,True) for label in recent]
+        for label in templates:
+            if name_key(label) not in keys:
+                result.append((label,False))
+                keys.add(name_key(label))
+        return result
 
 
 def record_use(conn,description,examiner_id,timestamp):
