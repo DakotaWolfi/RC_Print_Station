@@ -101,6 +101,9 @@ class StationCore:
         self.links={}
         self.jobs={}
         self.last_print={}
+        self.failed_print=None
+        self.current_print=None
+        self.printer_recovery=None
         self.print_note=""
         self.novelty_note=""
         self.network_note=""
@@ -421,7 +424,8 @@ class StationCore:
         report=simulate("DRUCKTEST","Epson / ESC-POS Verbindungstest",language=self.language) if test else self.get_report(ident)
         endpoint,settings=self.endpoint(),dict(self.config)
         kind="test" if test else "print-simulation" if report["source"]=="SIMULATOR" else "print"
-        self.job("printer",kind,lambda: self.sender(*endpoint,receipt(report,settings)))
+        self.current_print=(kind,endpoint,receipt(report,settings))
+        self.job("printer",kind,self.sender,*endpoint,self.current_print[2])
         self.last_print[key]=now
         self.print_note="Druckdaten werden gesendet ..."
 
@@ -764,6 +768,14 @@ class StationCore:
             return self.queue_print(None,args.get("confirmed"),test=True)
         elif op=="report.link":
             return self.report_link(args.get("report"))
+        elif op=="printer.retry":
+            if args.get("confirmed") is not True or not self.failed_print or "printer" in self.jobs:
+                raise ValueError("Bitte zuerst bestätigen.")
+            kind,endpoint,data=self.failed_print
+            if kind=="novelty" and (self.config["professional"] or self.phase in ("guide","waiting","review")):
+                raise ValueError("Aktion fehlgeschlagen.")
+            self.current_print=self.failed_print
+            self.job("printer",kind,self.sender,*endpoint,data)
         elif op=="printer.probe":
             def probe(endpoint):
                 with socket.create_connection(endpoint,timeout=3):
@@ -808,7 +820,8 @@ class StationCore:
             raise ValueError("Bitte zuerst bestätigen.")
         if "printer" in self.jobs or monotonic()-self.last_print.get("novelty",-5)<4:
             raise ValueError("Doppelter Druckauftrag unterdrückt.")
-        self.job("printer","novelty",self.sender,*self.endpoint(),novelty_receipt(args["kind"],self.language,self.config["feed_mm"]))
+        self.current_print=("novelty",self.endpoint(),novelty_receipt(args["kind"],self.language,self.config["feed_mm"]))
+        self.job("printer","novelty",self.sender,*self.current_print[1],self.current_print[2])
         self.last_print["novelty"]=monotonic()
         self.novelty_note="Spassbeleg wird gedruckt ..."
 
@@ -860,6 +873,9 @@ class StationCore:
                             self.hotspot_due=now+180
                         self.network_note=str(error) if isinstance(error,NetworkError) else ""
                     elif pool=="printer":
+                        if action!="probe":
+                            self.failed_print=self.current_print
+                            self.printer_recovery=getattr(error,"recovered",False)
                         if action=="probe":
                             self.probe_note="TCP-Verbindung fehlgeschlagen."
                         elif action=="novelty":
@@ -884,6 +900,9 @@ class StationCore:
                             self.hotspot_due=now+180
                             self.job("network","hotspot",self.network.hotspot)
                 elif pool=="printer":
+                    if action!="probe":
+                        self.failed_print=None
+                        self.printer_recovery=None
                     if action=="probe":
                         self.probe_note="TCP-Verbindung erfolgreich."
                     elif action=="novelty":
@@ -967,7 +986,7 @@ class StationCore:
                 "selected":selected,"wait_note":self.wait_note,
                 "report":self.report_id,"report_kind":result_kind(self.report) if self.report else None,
                 "download_base":self.base_url,"web":self.web_connection,"recovery_note":self.recovery_note,"novelty_note":self.novelty_note,
-                "printing":"printer" in self.jobs,"print_note":self.print_note,"probe_note":self.probe_note,
+                "printer_retry":self.failed_print is not None,"printer_recovery":self.printer_recovery,"printing":"printer" in self.jobs,"print_note":self.print_note,"probe_note":self.probe_note,
                 "wifi":{"ssid":self.ssid,"ip":self.ip,"busy":"network" in self.jobs,"note":self.network_note,
                         "networks":[{"id":i,"name":n.name,"security":n.security,"signal":n.signal,"saved":bool(n.saved)}
                                     for i,n in self.access_points.items()]},
