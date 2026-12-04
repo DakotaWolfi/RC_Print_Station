@@ -131,7 +131,9 @@ class Keyboard(QWidget):
 
     def set_known_devices(self, rows):
         if self.device_suggestions:
-            self.known_devices = list(dict.fromkeys(row[0] for row in rows if isinstance(row, (list, tuple)) and row and isinstance(row[0], str)))
+            self.known_devices = [(row[0], tuple(a for a in row[1] if isinstance(a, str)))
+                                  for row in rows if isinstance(row, (list, tuple)) and len(row)==2
+                                  and isinstance(row[0], str) and isinstance(row[1], (list, tuple))]
             self.refresh_suggestions()
 
     def typing_changed(self, _text):
@@ -146,7 +148,15 @@ class Keyboard(QWidget):
             widget.hide()
             widget.deleteLater()
         prefix = self.edit.text().strip().casefold()
-        matches = [name for name in self.known_devices if prefix and name.casefold().startswith(prefix) and name.casefold() != prefix and len(name) <= self.edit.maxLength()][:3]
+        matches = []
+        seen = set()
+        for name, aliases in self.known_devices:
+            key = name.casefold()
+            if prefix and key != prefix and key not in seen and len(name) <= self.edit.maxLength() and any(alias.casefold().startswith(prefix) for alias in aliases):
+                matches.append(name)
+                seen.add(key)
+                if len(matches) == 3:
+                    break
         for name in matches:
             self.suggestions.addWidget(self.key(name, lambda name=name: self.edit.setText(name)))
         self.suggestion_row.setVisible(bool(matches))
