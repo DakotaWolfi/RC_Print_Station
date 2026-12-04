@@ -206,5 +206,5 @@ class Measurements:
             if examination:
                 report["examination"]=examination
             ident=conn.execute("INSERT INTO reports(data) VALUES(?)",(json.dumps(report),)).lastrowid
-            record_use(conn,device,examiner_id,report["created"])
+            record_use(conn,device,examiner_id,report["created"],discover=row["source"]!="simulation")
         return ident,report
