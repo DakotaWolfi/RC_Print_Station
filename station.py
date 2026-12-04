@@ -112,8 +112,9 @@ def send(host, port, data):
     if os.environ.get("FMI_EPSON_MONITORED") == "1":
         from epson_transport import send_monitored
         return send_monitored(host, port, data)
+    from escpos import safe_rasters
     with socket.create_connection((host, port), timeout=5) as conn:
-        conn.sendall(data)
+        conn.sendall(safe_rasters(data))
 
 def database(path):
     db = sqlite3.connect(path)
