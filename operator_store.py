@@ -75,6 +75,8 @@ APPLIANCES=("Kaffeemaschine","Wasserkocher","Leuchte","Bügeleisen","Haartrockne
             "Dörrautomat",
             "Entsafter",
             "Eierkocher")
+NOVELTY_APPLIANCES=("FLAG-Scheinwerfer","Zeitmaschine","Wolfs-Awoo-Verstärker")
+
 SCHEMA="""
 CREATE TABLE IF NOT EXISTS examiners(
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE,
@@ -131,6 +133,13 @@ class Operators:
         if row is None:
             raise ValueError("Prüfperson ist nicht mehr aktiv. Bitte neu wählen.")
         return row["name"]
+
+    def suggestions(self,language="de",professional=False):
+        other="de" if language=="en" else "en"
+        rows=[(label,[label]) for label,recent in self.appliances(language) if recent]
+        for key in APPLIANCES + (() if professional else NOVELTY_APPLIANCES):
+            rows.append((tr(language,key),[tr(language,key),tr(other,key)]))
+        return rows
 
     def appliances(self,language="de"):
         with closing(self.db()) as conn:
