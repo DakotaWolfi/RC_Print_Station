@@ -3,7 +3,7 @@ import logging
 import secrets
 import socket
 import struct
-from escpos import feed_and_cut
+from escpos import feed_and_cut, safe_rasters
 
 LOG=logging.getLogger(__name__)
 CLEAR=bytes.fromhex("10 14 08 01 03 14 01 06 02 08")
@@ -86,7 +86,7 @@ def recover(host,port):
         ready(sock)
 
 def send_monitored(host,port,data):
-    chunks=list(blocks(data))
+    chunks=list(blocks(safe_rasters(data)))
     started=False
     try:
         with socket.create_connection((host,port),timeout=8) as sock:
