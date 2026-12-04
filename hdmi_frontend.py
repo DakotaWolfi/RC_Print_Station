@@ -276,6 +276,9 @@ class Surface(QWidget):
             # In a deployed kiosk there is one surface per process.
             self.last_input=monotonic()
             self.next_update_heartbeat=0
+            if self.state.get("maintenance"):
+                self.call("update.activity",{"idle":False})
+                return True
             if self.blanked:
                 self.blank.hide()
                 self.blanked=False
@@ -315,7 +318,7 @@ class Surface(QWidget):
         if self.blanked and (active or not standby):
             self.blank.hide()
             self.blanked=False
-        elif not self.blanked and standby and not active and not self.edit_depth and monotonic()-self.last_input>=standby:
+        elif not self.blanked and standby and not active and not self.state.get("maintenance") and not self.edit_depth and monotonic()-self.last_input>=standby:
             self.blank.setGeometry(self.rect())
             self.blank.show()
             self.blank.raise_()
@@ -395,7 +398,10 @@ class Surface(QWidget):
         value=self.t(status.get(tests.get("state"),"Verbindung zur Station wird gesucht."))
         if tests.get("detail"):
             value+="  ·  "+self.t(tests["detail"])
-        self.status.setText("BENNING  /  "+value)
+        self.status.setText(self.t("Software-Update wird vorbereitet …") if state.get("maintenance") else "BENNING  /  "+value)
+        if state.get("maintenance") and self.blanked:
+            self.blank.hide()
+            self.blanked=False
         self.status.setAccessibleName(self.status.text())
         self.home.setAccessibleName(self.t("Startseite"))
         self.back.setAccessibleName(self.t("Zurück"))
