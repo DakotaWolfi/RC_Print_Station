@@ -31,7 +31,7 @@ ROOT=Path(__file__).resolve().parent
 NATIVE=ROOT/"hmi/native/pictures"
 
 ACTIVE=("guide","waiting","review")
-PASSIVE={"update.activity","state","history","people","templates","report.get","report.link","system.info","draft.editor","personality.pet","personality.treat"}
+PASSIVE={"update.activity","state","history","people","templates","device.suggestions","report.get","report.link","system.info","draft.editor","personality.pet","personality.treat"}
 STYLE="""
 QWidget { background: #101923; color: #edf4f8; font-family: 'DejaVu Sans'; font-size: 16px; }
 QFrame[card="true"] { background: #182838; border: 1px solid #2d4354; border-radius: 12px; }
@@ -554,7 +554,7 @@ class Surface(QWidget):
         editor.edit.setFocus()
         editor.edit.selectAll()
         if device_suggestions:
-            self.call("templates",callback=lambda rows:editor.set_known_devices(rows) if self.overlay is editor else None)
+            self.call("device.suggestions",callback=lambda rows:editor.set_known_devices(rows) if self.overlay is editor else None)
 
     def select(self,title,values,current,callback):
         pane=QWidget(self)
@@ -747,7 +747,7 @@ class Surface(QWidget):
         self.section(v,"Prüfung erfassen","Geführte Prüfung" if d["mode"]=="guided" else "Direkt")
         v.addWidget(self.columns([self.field("ticket","Prüfnummer",d["ticket"],32),
                                   self.field("device","Gerätebeschreibung",d["device"],64)]))
-        v.addWidget(self.columns([button(self.t("Vorlagen"),self.open_templates),
+        v.addWidget(self.columns([
                                   button(self.t("Prüfperson"),self.open_people),
                                   button(self.t("Bericht: {language}",language=self.state["report_language"].upper()),
                                          self.toggle_report_language)]))
