@@ -63,6 +63,13 @@ class OperatorStoreTests(unittest.TestCase):
         self.assertNotIn("FLAG-Scheinwerfer",dict(self.people.suggestions("de",professional=True)))
         self.assertNotIn("Zeitmaschine",dict(self.people.appliances("de")))
 
+    def test_unknown_device_discovery_counts_only_used_unknown_names(self):
+        for index,device in enumerate(("Wasserkocher","Kettle","Föhn","Campfire"," campfire ","Campfire 2000")):
+            self.store.create_incomplete(str(index),device,PHASES[0],{})
+        self.assertEqual(self.people.unknown_devices()["unknown_devices"],[
+            {"description":"Campfire","occurrences":2},
+            {"description":"Campfire 2000","occurrences":1}])
+
     def test_local_catalogue_reload_and_invalid_override(self):
         path=self.path.with_name("local.json")
         with patch("operator_store.LOCAL_CATALOGUE",path):
