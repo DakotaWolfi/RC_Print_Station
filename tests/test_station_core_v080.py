@@ -51,6 +51,28 @@ class CoreTests(unittest.TestCase):
         self.core.last_import_check=0
         self.core.tick()
 
+    def test_update_idle_gate(self):
+        self.assertFalse(self.call("update.claim")["claimed"])
+        self.call("update.activity", {"idle": True})
+        self.assertFalse(self.call("update.claim")["claimed"])
+        self.core.update_idle_since=time.monotonic()-301
+        self.core.update_heartbeat=time.monotonic()-20
+        self.assertFalse(self.call("update.claim")["claimed"])
+        self.call("update.activity", {"idle": True})
+        self.core.update_idle_since=time.monotonic()-301
+        self.usb.status=ReceiverStatus("receiving",source="usb")
+        self.assertFalse(self.call("update.claim")["claimed"])
+        self.usb.status=ReceiverStatus("waiting",source="usb")
+        self.assertTrue(self.call("update.claim")["claimed"])
+        self.call("draft.new", {"mode":"direct"}, wanted=False)
+        self.call("update.activity", {"idle":False})
+        self.assertFalse(self.call("update.confirm")["claimed"])
+        self.call("update.release")
+        self.call("draft.new", {"mode":"direct"})
+        self.call("update.activity", {"idle":True})
+        self.core.update_idle_since=time.monotonic()-301
+        self.assertFalse(self.call("update.claim")["claimed"])
+
     def test_headless_import_report_print_pdf_and_restart(self):
         self.imported(EXAMPLES)
         self.fill()
