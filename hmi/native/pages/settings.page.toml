@@ -1,0 +1,143 @@
+[page]
+name = "settings"
+type = "page"
+x = 0
+y = 0
+w = 480
+h = 800
+bco = "#101923"
+
+[[component]]
+name = "pBg"
+type = "picture"
+x = 0
+y = 0
+w = 480
+h = 800
+pic = "settings"
+
+[[component]]
+name = "pLabel0"
+type = "picture"
+x = 24
+y = 183
+w = 308
+h = 35
+pic = "settings_s0_de"
+
+[[component]]
+name = "editText"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+txt_maxl = 16
+
+[[component]]
+name = "bwifi"
+type = "button"
+x = 24
+y = 279
+w = 432
+h = 78
+sta = 1
+style = 0
+borderw = 0
+font = "UI24"
+bco = "#ff941f"
+bco2 = "#ffc071"
+pco = "#101923"
+pco2 = "#101923"
+txt = "WLAN"
+txt_maxl = 5
+isbr = 0
+
+[[component]]
+name = "bprinter"
+type = "button"
+x = 24
+y = 379
+w = 432
+h = 78
+sta = 1
+style = 0
+borderw = 0
+font = "UI24"
+bco = "#1d2c3a"
+bco2 = "#365164"
+pco = "#f5f6f7"
+pco2 = "#f5f6f7"
+txt = "Drucker"
+txt_maxl = 7
+isbr = 0
+
+[[component]]
+name = "breceipt"
+type = "button"
+x = 24
+y = 479
+w = 432
+h = 78
+sta = 1
+style = 0
+borderw = 0
+font = "UI24"
+bco = "#1d2c3a"
+bco2 = "#365164"
+pco = "#f5f6f7"
+pco2 = "#f5f6f7"
+txt = "Beleg"
+txt_maxl = 7
+isbr = 0
+
+[[component]]
+name = "bsystem"
+type = "button"
+x = 24
+y = 579
+w = 432
+h = 78
+sta = 1
+style = 0
+borderw = 0
+font = "UI24"
+bco = "#1d2c3a"
+bco2 = "#365164"
+pco = "#f5f6f7"
+pco2 = "#f5f6f7"
+txt = "System & Display"
+txt_maxl = 16
+isbr = 0
+
+[[component]]
+name = "bBack"
+type = "button"
+x = 24
+y = 715
+w = 432
+h = 52
+sta = 1
+style = 0
+borderw = 0
+font = "UI20"
+bco = "#1d2c3a"
+bco2 = "#365164"
+pco = "#f5f6f7"
+pco2 = "#f5f6f7"
+txt = "Zurück"
+txt_maxl = 6
+isbr = 0
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hLocale"
+type = "hotspot"
+x = 6
+y = 0
+w = 2
+h = 2

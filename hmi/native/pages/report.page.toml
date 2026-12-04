@@ -1,0 +1,375 @@
+[page]
+name = "report"
+type = "page"
+x = 0
+y = 0
+w = 480
+h = 800
+bco = "#101923"
+
+[[component]]
+name = "pBg"
+type = "picture"
+x = 0
+y = 0
+w = 480
+h = 800
+pic = "report"
+
+[[component]]
+name = "pLabel0"
+type = "picture"
+x = 24
+y = 183
+w = 188
+h = 35
+pic = "report_s0_de"
+
+[[component]]
+name = "pLabel1"
+type = "picture"
+x = 24
+y = 228
+w = 330
+h = 22
+pic = "report_s1_de"
+
+[[component]]
+name = "pLabel2"
+type = "picture"
+x = 24
+y = 365
+w = 104
+h = 18
+pic = "report_s2_de"
+
+[[component]]
+name = "ready"
+type = "variable"
+val = 0
+vscope = 1
+
+[[component]]
+name = "printing"
+type = "variable"
+val = 0
+vscope = 1
+
+[[component]]
+name = "vMore"
+type = "variable"
+val = 0
+vscope = 0
+
+[[component]]
+name = "tOrigin"
+type = "text"
+x = 38
+y = 264
+w = 404
+h = 26
+txt = ""
+txt_maxl = 55
+font = "UI20"
+pco = "#afc2d0"
+bco = "#1d2c3a"
+borderw = 0
+xcen = 1
+ycen = 1
+vscope = 1
+isbr = 0
+
+[[component]]
+name = "tResult"
+type = "text"
+x = 38
+y = 289
+w = 404
+h = 52
+txt = ""
+txt_maxl = 40
+font = "UI36"
+pco = "#f5f6f7"
+bco = "#1d2c3a"
+borderw = 0
+xcen = 1
+ycen = 1
+vscope = 1
+isbr = 0
+
+[[component]]
+name = "tTicket"
+type = "text"
+x = 143
+y = 360
+w = 313
+h = 25
+txt = ""
+txt_maxl = 32
+font = "UI20"
+pco = "#f5f6f7"
+bco = "#101923"
+borderw = 0
+xcen = 0
+ycen = 1
+vscope = 1
+isbr = 0
+
+[[component]]
+name = "tDevice"
+type = "text"
+x = 24
+y = 386
+w = 432
+h = 48
+txt = ""
+txt_maxl = 64
+font = "UI20"
+pco = "#f5f6f7"
+bco = "#101923"
+borderw = 0
+xcen = 0
+ycen = 1
+vscope = 1
+isbr = 0
+
+[[component]]
+name = "tMeta"
+type = "text"
+x = 24
+y = 433
+w = 432
+h = 27
+txt = ""
+txt_maxl = 69
+font = "UI20"
+pco = "#42d9dd"
+bco = "#101923"
+borderw = 0
+xcen = 0
+ycen = 1
+vscope = 1
+isbr = 0
+
+[[component]]
+name = "tDate"
+type = "text"
+x = 24
+y = 460
+w = 432
+h = 26
+txt = ""
+txt_maxl = 42
+font = "UI20"
+pco = "#afc2d0"
+bco = "#101923"
+borderw = 0
+xcen = 0
+ycen = 1
+vscope = 1
+isbr = 0
+
+[[component]]
+name = "tValue0"
+type = "text"
+x = 24
+y = 487
+w = 432
+h = 36
+txt = ""
+txt_maxl = 94
+font = "UI20"
+pco = "#f5f6f7"
+bco = "#101923"
+borderw = 0
+xcen = 0
+ycen = 1
+vscope = 0
+isbr = 0
+
+[[component]]
+name = "tValue1"
+type = "text"
+x = 24
+y = 524
+w = 432
+h = 36
+txt = ""
+txt_maxl = 94
+font = "UI20"
+pco = "#f5f6f7"
+bco = "#101923"
+borderw = 0
+xcen = 0
+ycen = 1
+vscope = 0
+isbr = 0
+
+[[component]]
+name = "tValue2"
+type = "text"
+x = 24
+y = 561
+w = 432
+h = 36
+txt = ""
+txt_maxl = 94
+font = "UI20"
+pco = "#f5f6f7"
+bco = "#101923"
+borderw = 0
+xcen = 0
+ycen = 1
+vscope = 0
+isbr = 0
+
+[[component]]
+name = "tDetails"
+type = "text"
+x = 24
+y = 486
+w = 432
+h = 110
+txt = ""
+txt_maxl = 255
+font = "UI20"
+pco = "#f5f6f7"
+bco = "#101923"
+borderw = 0
+xcen = 0
+ycen = 1
+vscope = 0
+isbr = 0
+
+[[component]]
+name = "tStatus"
+type = "text"
+x = 24
+y = 598
+w = 432
+h = 46
+txt = "Keine Messwerte vorhanden."
+txt_maxl = 90
+font = "UI20"
+pco = "#ffd08a"
+bco = "#101923"
+borderw = 0
+xcen = 0
+ycen = 1
+vscope = 1
+isbr = 0
+
+[[component]]
+name = "bPrint"
+type = "button"
+x = 24
+y = 651
+w = 210
+h = 54
+sta = 1
+style = 0
+borderw = 0
+font = "UI20"
+bco = "#ff941f"
+bco2 = "#ffc071"
+pco = "#101923"
+pco2 = "#101923"
+txt = "Beleg drucken"
+txt_maxl = 13
+isbr = 0
+
+[[component]]
+name = "bQR"
+type = "button"
+x = 246
+y = 651
+w = 210
+h = 54
+sta = 1
+style = 0
+borderw = 0
+font = "UI20"
+bco = "#1d2c3a"
+bco2 = "#365164"
+pco = "#f5f6f7"
+pco2 = "#f5f6f7"
+txt = "PDF / QR-Code"
+txt_maxl = 13
+isbr = 0
+
+[[component]]
+name = "bHome"
+type = "button"
+x = 24
+y = 715
+w = 135
+h = 46
+sta = 1
+style = 0
+borderw = 0
+font = "UI20"
+bco = "#1d2c3a"
+bco2 = "#365164"
+pco = "#f5f6f7"
+pco2 = "#f5f6f7"
+txt = "Hauptmenü"
+txt_maxl = 9
+isbr = 0
+
+[[component]]
+name = "bInfo"
+type = "button"
+x = 167
+y = 715
+w = 132
+h = 46
+sta = 1
+style = 0
+borderw = 0
+font = "UI20"
+bco = "#1d2c3a"
+bco2 = "#365164"
+pco = "#f5f6f7"
+pco2 = "#f5f6f7"
+txt = "Prüfdetails"
+txt_maxl = 14
+isbr = 0
+
+[[component]]
+name = "bValues"
+type = "button"
+x = 307
+y = 715
+w = 149
+h = 46
+sta = 1
+style = 0
+borderw = 0
+font = "UI20"
+bco = "#1d2c3a"
+bco2 = "#365164"
+pco = "#f5f6f7"
+pco2 = "#f5f6f7"
+txt = "Weitere Werte"
+txt_maxl = 18
+isbr = 0
+
+[[component]]
+name = "tmFlow"
+type = "timer"
+tim = 200
+en = 1
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hLocale"
+type = "hotspot"
+x = 6
+y = 0
+w = 2
+h = 2
