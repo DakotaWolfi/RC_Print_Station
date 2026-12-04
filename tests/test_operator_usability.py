@@ -52,6 +52,16 @@ class OperatorStoreTests(unittest.TestCase):
         self.assertTrue({name_key(label) for label in APPLIANCES}.issubset(
             {name_key(label) for label,_ in recent}))
 
+    def test_bilingual_device_suggestions_and_novelty_gate(self):
+        de=dict(self.people.suggestions("de"))
+        en=dict(self.people.suggestions("en"))
+        self.assertIn("Wasserkocher", de)
+        english=next(alias for alias in de["Wasserkocher"] if alias!="Wasserkocher")
+        self.assertIn("Wasserkocher",en[english])
+        self.assertIn("FLAG-Scheinwerfer",de)
+        self.assertNotIn("FLAG-Scheinwerfer",dict(self.people.suggestions("de",professional=True)))
+        self.assertNotIn("Zeitmaschine",dict(self.people.appliances("de")))
+
     def test_blank_optional_csv_fields_do_not_invalidate_pass(self):
         self.store.import_bytes(EXAMPLES,"usb")
         for row in self.store.slots("usb"):
