@@ -1,0 +1,365 @@
+{
+  "version": 1,
+  "devices": [
+    {
+      "de": "Kaffeemaschine",
+      "en": "Coffee machine"
+    },
+    {
+      "de": "Wasserkocher",
+      "en": "Kettle",
+      "aliases": [
+        "Wasserkessel",
+        "Electric kettle",
+        "Water cooker"
+      ]
+    },
+    {
+      "de": "Leuchte",
+      "en": "Lamp"
+    },
+    {
+      "de": "Bügeleisen",
+      "en": "Iron",
+      "aliases": [
+        "Clothes iron"
+      ]
+    },
+    {
+      "de": "Haartrockner",
+      "en": "Hair dryer",
+      "aliases": [
+        "Föhn",
+        "Foen",
+        "Blow dryer"
+      ]
+    },
+    {
+      "de": "Ventilator",
+      "en": "Fan"
+    },
+    {
+      "de": "Küchengerät",
+      "en": "Kitchen appliance"
+    },
+    {
+      "de": "Heizgerät",
+      "en": "Heater"
+    },
+    {
+      "de": "Klimagerät",
+      "en": "Air conditioner",
+      "aliases": [
+        "Klimaanlage",
+        "AC unit"
+      ]
+    },
+    {
+      "de": "Bohrmaschine",
+      "en": "Drill",
+      "aliases": [
+        "Electric drill"
+      ]
+    },
+    {
+      "de": "Netzteil",
+      "en": "Power supply",
+      "aliases": [
+        "PSU",
+        "AC adapter"
+      ]
+    },
+    {
+      "de": "CD-Player",
+      "en": "CD player"
+    },
+    {
+      "de": "Verstärker",
+      "en": "Amplifier"
+    },
+    {
+      "de": "PC",
+      "en": "Desktop computer",
+      "aliases": [
+        "Computer",
+        "Personal computer"
+      ]
+    },
+    {
+      "de": "Drucker",
+      "en": "Printer"
+    },
+    {
+      "de": "Warmwasserboiler",
+      "en": "Water heater",
+      "aliases": [
+        "Boiler",
+        "Hot water boiler"
+      ]
+    },
+    {
+      "de": "Mixer",
+      "en": "Mixer",
+      "aliases": [
+        "Blender"
+      ]
+    },
+    {
+      "de": "Stabmixer",
+      "en": "Hand blender"
+    },
+    {
+      "de": "Staubsauger",
+      "en": "Vacuum cleaner"
+    },
+    {
+      "de": "Toaster",
+      "en": "Toaster"
+    },
+    {
+      "de": "Mikrowelle",
+      "en": "Microwave"
+    },
+    {
+      "de": "Küchenmaschine",
+      "en": "Food processor"
+    },
+    {
+      "de": "Handrührgerät",
+      "en": "Hand mixer"
+    },
+    {
+      "de": "Espressomaschine",
+      "en": "Espresso machine"
+    },
+    {
+      "de": "Kaffeemühle",
+      "en": "Coffee grinder"
+    },
+    {
+      "de": "Waffeleisen",
+      "en": "Waffle maker"
+    },
+    {
+      "de": "Sandwichmaker",
+      "en": "Sandwich maker"
+    },
+    {
+      "de": "Reiskocher",
+      "en": "Rice cooker"
+    },
+    {
+      "de": "Heissluftfritteuse",
+      "en": "Air fryer",
+      "aliases": [
+        "Heißluftfritteuse"
+      ]
+    },
+    {
+      "de": "Elektrogrill",
+      "en": "Electric grill"
+    },
+    {
+      "de": "Nähmaschine",
+      "en": "Sewing machine"
+    },
+    {
+      "de": "Dampfbügeleisen",
+      "en": "Steam iron"
+    },
+    {
+      "de": "Rasierer",
+      "en": "Electric shaver"
+    },
+    {
+      "de": "Elektrische Zahnbürste",
+      "en": "Electric toothbrush"
+    },
+    {
+      "de": "Glätteisen",
+      "en": "Hair straightener"
+    },
+    {
+      "de": "Radio",
+      "en": "Radio"
+    },
+    {
+      "de": "Plattenspieler",
+      "en": "Record player"
+    },
+    {
+      "de": "Kassettenrekorder",
+      "en": "Cassette recorder"
+    },
+    {
+      "de": "DVD-Player",
+      "en": "DVD player"
+    },
+    {
+      "de": "Lautsprecher",
+      "en": "Speaker"
+    },
+    {
+      "de": "Fernseher",
+      "en": "Television"
+    },
+    {
+      "de": "Monitor",
+      "en": "Monitor"
+    },
+    {
+      "de": "Laptop",
+      "en": "Laptop"
+    },
+    {
+      "de": "Scanner",
+      "en": "Scanner"
+    },
+    {
+      "de": "Ladegerät",
+      "en": "Charger"
+    },
+    {
+      "de": "Akkuschrauber",
+      "en": "Cordless drill"
+    },
+    {
+      "de": "Schleifmaschine",
+      "en": "Sander"
+    },
+    {
+      "de": "Stichsäge",
+      "en": "Jigsaw"
+    },
+    {
+      "de": "Lötkolben",
+      "en": "Soldering iron"
+    },
+    {
+      "de": "Heissklebepistole",
+      "en": "Hot glue gun"
+    },
+    {
+      "de": "Heizlüfter",
+      "en": "Fan heater"
+    },
+    {
+      "de": "Luftbefeuchter",
+      "en": "Humidifier"
+    },
+    {
+      "de": "Luftentfeuchter",
+      "en": "Dehumidifier"
+    },
+    {
+      "de": "Luftreiniger",
+      "en": "Air purifier"
+    },
+    {
+      "de": "Tischventilator",
+      "en": "Desk fan"
+    },
+    {
+      "de": "Standventilator",
+      "en": "Pedestal fan"
+    },
+    {
+      "de": "Schreibtischlampe",
+      "en": "Desk lamp"
+    },
+    {
+      "de": "Stehlampe",
+      "en": "Floor lamp"
+    },
+    {
+      "de": "Verlängerungskabel",
+      "en": "Extension cord"
+    },
+    {
+      "de": "Steckdosenleiste",
+      "en": "Power strip"
+    },
+    {
+      "de": "Kühlschrank",
+      "en": "Refrigerator"
+    },
+    {
+      "de": "Gefrierschrank",
+      "en": "Freezer"
+    },
+    {
+      "de": "Waschmaschine",
+      "en": "Washing machine"
+    },
+    {
+      "de": "Geschirrspüler",
+      "en": "Dishwasher"
+    },
+    {
+      "de": "Wäschetrockner",
+      "en": "Tumble dryer"
+    },
+    {
+      "de": "Pumpe",
+      "en": "Pump"
+    },
+    {
+      "de": "Aquariumpumpe",
+      "en": "Aquarium pump"
+    },
+    {
+      "de": "Spielzeug",
+      "en": "Toy"
+    },
+    {
+      "de": "Uhr",
+      "en": "Clock"
+    },
+    {
+      "de": "Aktenvernichter",
+      "en": "Paper shredder"
+    },
+    {
+      "de": "Laminiergerät",
+      "en": "Laminator"
+    },
+    {
+      "de": "Haarschneider",
+      "en": "Hair clipper"
+    },
+    {
+      "de": "Dampfreiniger",
+      "en": "Steam cleaner"
+    },
+    {
+      "de": "Dörrautomat",
+      "en": "Food dehydrator"
+    },
+    {
+      "de": "Entsafter",
+      "en": "Juicer"
+    },
+    {
+      "de": "Eierkocher",
+      "en": "Egg cooker"
+    },
+    {
+      "de": "FLAG-Scheinwerfer",
+      "en": "FLAG searchlight",
+      "aliases": [
+        "FLAG-Scheinwerffer"
+      ],
+      "novelty": true
+    },
+    {
+      "de": "Zeitmaschine",
+      "en": "Time machine",
+      "novelty": true
+    },
+    {
+      "de": "Wolfs-Awoo-Verstärker",
+      "en": "Wolf awoo amplifier",
+      "novelty": true
+    }
+  ]
+}
