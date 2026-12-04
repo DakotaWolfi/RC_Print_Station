@@ -575,9 +575,13 @@ class StationCore:
                     if ready:
                         self.update_claim_until=now+60
                     return {"ok":True,"data":{"claimed":bool(ready)}}
+                if op=="update.release":
+                    self.update_claim_until=0
+                    self.update_idle_since=None
+                    return {"ok":True,"data":{}}
                 if op=="update.confirm":
                     return {"ok":True,"data":{"claimed":bool(now<self.update_claim_until
-                        and self.update_idle_since is not None and now-self.update_heartbeat<15
+                        and self.update_idle_since is not None and now-self.update_idle_since>=300 and now-self.update_heartbeat<15
                         and self.phase in (None,"report") and not self.jobs and not self.editors
                         and self.receiver.status.state not in ("receiving","reset-pending"))}}
                 if op not in ("state","system.info"):
