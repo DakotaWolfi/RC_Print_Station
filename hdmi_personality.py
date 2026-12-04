@@ -1,5 +1,7 @@
 """Lazy illustrated workshop mascot. Interactions are decoupled from testing."""
 from pathlib import Path
+from io import BytesIO
+import logging
 from time import monotonic
 
 from PyQt5.QtCore import QEvent, QRect, Qt, QTimer
@@ -7,6 +9,23 @@ from PyQt5.QtGui import QColor, QPainter, QPixmap
 from PyQt5.QtWidgets import QSizePolicy, QWidget
 
 ART=Path(__file__).resolve().parent/"assets/wolf"
+
+
+def load_sprite(name):
+    path = ART / f"{name}.webp"
+    pix = QPixmap(str(path))
+    if pix.isNull():
+        try:
+            from PIL import Image
+            with Image.open(path) as image:
+                data = BytesIO()
+                image.convert("RGBA").save(data, format="PNG")
+            pix.loadFromData(data.getvalue(), "PNG")
+        except (OSError, ImportError, ValueError):
+            logging.getLogger(__name__).exception("Cannot decode wolf asset %s", path)
+    if pix.isNull():
+        logging.getLogger(__name__).warning("Missing or unreadable wolf sprite: %s", path)
+    return pix
 
 
 class Wolf(QWidget):
@@ -46,7 +65,7 @@ class Wolf(QWidget):
 
     def show_sprite(self,name):
         if name not in self.art:
-            self.art[name]=QPixmap(str(ART/f"{name}.webp"))
+            self.art[name]=load_sprite(name)
         self.sprite=name
         self.update()
 
@@ -112,7 +131,7 @@ class Wolf(QWidget):
 
     def paintEvent(self,event):
         if self.sprite not in self.art:
-            self.art[self.sprite]=QPixmap(str(ART/f"{self.sprite}.webp"))
+            self.art[self.sprite]=load_sprite(self.sprite)
         pix=self.art[self.sprite]
         if pix.isNull():
             return
