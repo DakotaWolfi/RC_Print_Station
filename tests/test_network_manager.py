@@ -1,8 +1,10 @@
 """Exercise NetworkManager transactions against a strict fake bus, no radio."""
 from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import Mock,patch
-from station_network import Network, NetworkError, NetworkManager, ACTIVE
+from station_network import Network, NetworkError, NetworkManager, ACTIVE, hotspot_password
 
 
 class DBusError(Exception):
@@ -60,3 +62,28 @@ class NetworkManagerTests(unittest.TestCase):
                     self.assertEqual(root.DeactivateConnection.call_args.args,("/active",))
                 saved.Update2.assert_not_called()
                 bus.close.assert_called_once()
+
+
+class HotspotPasswordTests(unittest.TestCase):
+    def test_explicit_open_and_protected_modes(self):
+        with TemporaryDirectory() as directory:
+            path=Path(directory)/"hotspot.psk"
+            for raw,expected in ((b"", ""), (b"\n", ""), (b"workshop-secret\n","workshop-secret")):
+                path.write_bytes(raw)
+                path.chmod(0o600)
+                self.assertEqual(hotspot_password(path),expected)
+
+    def test_missing_invalid_or_insecure_file_is_rejected(self):
+        with TemporaryDirectory() as directory:
+            path=Path(directory)/"hotspot.psk"
+            with self.assertRaises(NetworkError):
+                hotspot_password(path)
+            for raw in (b"short", b"\n\n", b"x"*65, b"\xff"):
+                path.write_bytes(raw)
+                path.chmod(0o600)
+                with self.assertRaises(NetworkError):
+                    hotspot_password(path)
+            path.write_bytes(b"")
+            path.chmod(0o644)
+            with self.assertRaises(NetworkError):
+                hotspot_password(path)
