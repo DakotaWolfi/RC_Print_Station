@@ -13,8 +13,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--file",type=Path,default=DEFAULT)
     args=parser.parse_args()
-    password=getpass("Hotspot password (12–63 printable ASCII characters): ")
-    if not 12<=len(password)<=63 or not all(32<=ord(c)<127 for c in password):
+    password=getpass("Hotspot password (12–63 printable ASCII characters, empty for OPEN): ")
+    if password and (not 12<=len(password)<=63 or not all(32<=ord(c)<127 for c in password)):
         parser.error("Invalid password length or characters")
     if password!=getpass("Repeat password: "):
         parser.error("Passwords differ")
