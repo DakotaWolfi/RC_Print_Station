@@ -81,7 +81,13 @@ def hotspot_password(path):
             mode=os.fstat(secret.fileno()).st_mode
             if not stat.S_ISREG(mode) or mode & 0o077:
                 raise ValueError
-            password=secret.read(65).decode("ascii").rstrip("\n")
+            raw=secret.read(65)
+            if len(raw)>64:
+                raise ValueError
+            password=raw.decode("ascii").removesuffix("\n")
+        # An explicitly empty private file opts into an open hotspot.
+        if not password:
+            return ""
         if not 12<=len(password)<=63 or not all(32<=ord(c)<127 for c in password):
             raise ValueError
         return password
