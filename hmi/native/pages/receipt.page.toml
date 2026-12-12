@@ -1,0 +1,198 @@
+[page]
+name = "receipt"
+type = "page"
+x = 0
+y = 0
+w = 480
+h = 800
+bco = "#101923"
+
+[[component]]
+name = "pBg"
+type = "picture"
+x = 0
+y = 0
+w = 480
+h = 800
+pic = "engineering"
+
+[[component]]
+name = "pLabel0"
+type = "picture"
+x = 24
+y = 183
+w = 226
+h = 35
+pic = "receipt_s0_de"
+
+[[component]]
+name = "pLabel1"
+type = "picture"
+x = 24
+y = 228
+w = 356
+h = 22
+pic = "receipt_s1_de"
+
+[[component]]
+name = "pLabel2"
+type = "picture"
+x = 24
+y = 369
+w = 221
+h = 19
+pic = "receipt_s2_de"
+
+[[component]]
+name = "pLabel3"
+type = "picture"
+x = 24
+y = 489
+w = 341
+h = 18
+pic = "receipt_s3_de"
+
+[[component]]
+name = "rGraphic"
+type = "button"
+x = 24
+y = 279
+w = 432
+h = 61
+sta = 1
+style = 0
+borderw = 0
+font = "UI20"
+bco = "#1d2c3a"
+bco2 = "#365164"
+pco = "#f5f6f7"
+pco2 = "#f5f6f7"
+txt = "Kopf: Grafik"
+txt_maxl = 28
+isbr = 0
+
+[[component]]
+name = "bFeedDown"
+type = "button"
+x = 24
+y = 398
+w = 117
+h = 58
+sta = 1
+style = 0
+borderw = 0
+font = "UI20"
+bco = "#1d2c3a"
+bco2 = "#365164"
+pco = "#f5f6f7"
+pco2 = "#f5f6f7"
+txt = "- 5 mm"
+txt_maxl = 6
+isbr = 0
+
+[[component]]
+name = "rFeed"
+type = "text"
+x = 151
+y = 403
+w = 178
+h = 48
+txt = "45 mm"
+txt_maxl = 16
+font = "UI20"
+pco = "#f5f6f7"
+bco = "#1d2c3a"
+borderw = 0
+xcen = 1
+ycen = 1
+vscope = 0
+isbr = 0
+
+[[component]]
+name = "bFeedUp"
+type = "button"
+x = 339
+y = 398
+w = 117
+h = 58
+sta = 1
+style = 0
+borderw = 0
+font = "UI20"
+bco = "#1d2c3a"
+bco2 = "#365164"
+pco = "#f5f6f7"
+pco2 = "#f5f6f7"
+txt = "+ 5 mm"
+txt_maxl = 6
+isbr = 0
+
+[[component]]
+name = "rDensity"
+type = "button"
+x = 24
+y = 516
+w = 432
+h = 58
+sta = 1
+style = 0
+borderw = 0
+font = "UI20"
+bco = "#1d2c3a"
+bco2 = "#365164"
+pco = "#f5f6f7"
+pco2 = "#f5f6f7"
+txt = "Druckervorgabe"
+txt_maxl = 30
+isbr = 0
+
+[[component]]
+name = "rStatus"
+type = "text"
+x = 24
+y = 626
+w = 432
+h = 56
+txt = ""
+txt_maxl = 68
+font = "UI20"
+pco = "#ffd08a"
+bco = "#101923"
+borderw = 0
+xcen = 0
+ycen = 1
+vscope = 0
+isbr = 0
+
+[[component]]
+name = "bBack"
+type = "button"
+x = 24
+y = 715
+w = 432
+h = 52
+sta = 1
+style = 0
+borderw = 0
+font = "UI20"
+bco = "#1d2c3a"
+bco2 = "#365164"
+pco = "#f5f6f7"
+pco2 = "#f5f6f7"
+txt = "Zurück"
+txt_maxl = 6
+isbr = 0
+
+[[component]]
+name = "tmLink"
+type = "timer"
+tim = 1000
+en = 1
+
+[[component]]
+name = "hLocale"
+type = "hotspot"
+x = 6
+y = 0
+w = 2
+h = 2
