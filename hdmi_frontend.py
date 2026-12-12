@@ -160,6 +160,7 @@ class Surface(QWidget):
         self.history=[]
         self.templates=[]
         self.people=[]
+        self.people_edit=False
         self.details={}
         self.url=""
         self.mascot_tap_at=None
@@ -748,7 +749,7 @@ class Surface(QWidget):
         v.addWidget(self.columns([self.field("ticket","Prüfnummer",d["ticket"],32),
                                   self.field("device","Gerätebeschreibung",d["device"],64)]))
         v.addWidget(self.columns([
-                                  button(self.t("Prüfperson"),self.open_people),
+                                  button(self.examiner_label(),self.open_people),
                                   button(self.t("Bericht: {language}",language=self.state["report_language"].upper()),
                                          self.toggle_report_language)]))
         if self.state.get("recovery_note"):
@@ -797,13 +798,7 @@ class Surface(QWidget):
         if cards:
             v.addWidget(self.columns(cards,limit=3) if horizontal else self.columns(cards,limit=1))
         if g["step"]=="exam":
-            if not self.people and d["examiner"] and not getattr(self,"people_requested",False):
-                self.people_requested=True
-                self.call("people",callback=lambda rows:self.set_list("people",rows,refresh=True))
-            self.actions(v,[("Prüfperson",self.open_people,False)])
-            person=next((p["name"] for p in self.people if p["id"]==d["examiner"]),None)
-            if person:
-                v.addWidget(label(person,role="muted"))
+            v.addWidget(button(self.examiner_label(),self.open_people))
             v.addWidget(self.field("remarks","Bemerkung",d["remarks"],64))
             values=("Offen","Ohne Befund","Mangel","Nicht geprüft")
             ref=self.ref()
@@ -1068,34 +1063,73 @@ class Surface(QWidget):
         self.edit("device",d["device"],value,{"draft":d["id"],"version":d["version"]})
         self.route("work")
 
-    def open_people(self):
+    def examiner_label(self):
+        name=self.state.get("examiner_name") or self.t("Nicht ausgewählt")
+        return self.t("Prüfperson")+" · "+name
+
+    def refresh_people(self):
         self.call("people",callback=lambda rows:self.set_list("people",rows))
+
+    def open_people(self,manage=False):
+        self.people_edit=manage
+        self.refresh_people()
         self.route("people")
 
+    def toggle_people_edit(self):
+        self.people_edit=not self.people_edit
+        self.render()
+
     def render_people(self,v):
-        self.section(v,"Prüfperson auswählen")
+        self.section(v,"Prüfpersonen verwalten" if self.people_edit else "Prüfperson auswählen")
+        d=self.state.get("draft") or {}
+        can_pick=d.get("stage")=="entry" or (self.state.get("guide") or {}).get("step")=="exam"
         for person in self.people:
-            panel=QVBoxLayout()
-            actions=QHBoxLayout()
-            name=button(person["name"],lambda _=False,p=person:self.choose_person(p))
-            name.setEnabled(person["active"] and ((self.state.get("draft") or {}).get("stage")=="entry" or
-                              (self.state.get("guide") or {}).get("step")=="exam"))
-            panel.addWidget(name)
-            actions.addWidget(button(self.t("Bearbeiten"),lambda _=False,p=person:self.edit_person(p)))
-            actions.addWidget(button(self.t("Deaktivieren" if person["active"] else "Aktivieren"),
-                            lambda _=False,p=person:self.question("Änderung bestätigen?",lambda:self.call(
-                                "person.active",{"examiner":p["id"],"active":not p["active"],"confirmed":True},
-                                lambda _:self.open_people()))))
-            panel.addLayout(actions)
-            v.addLayout(panel)
-        self.actions(v,[("Neu",lambda:self.edit_person({}),True)])
+            if not self.people_edit and not person["active"]:
+                continue
+            if self.people_edit:
+                text=person["name"]
+                if not person["active"]:
+                    text+=" · "+self.t("Inaktiv")
+                v.addWidget(button(text,lambda p=person:self.manage_person(p)))
+            else:
+                item=button(person["name"],lambda p=person:self.choose_person(p),
+                            primary=d.get("examiner")==person["id"])
+                item.setEnabled(can_pick)
+                item.setMinimumHeight(58)
+                v.addWidget(item)
+        self.actions(v,[("Neu",lambda:self.edit_person({}),True),
+                        ("Fertig" if self.people_edit else "Bearbeiten",self.toggle_people_edit,False),
+                        ("Zurück",self.go_back,False)])
+
+    def manage_person(self,p):
+        pane=QWidget()
+        layout=QVBoxLayout(pane)
+        layout.addWidget(label(p["name"],role="title"))
+        action=[None]
+        def pick(value):
+            action[0]=value
+            self.close_overlay(True)
+        layout.addWidget(button(self.t("Bearbeiten"),lambda:pick("rename"),True))
+        layout.addWidget(button(self.t("Deaktivieren" if p["active"] else "Aktivieren"),
+                                lambda:pick("active")))
+        layout.addWidget(button(self.t("Abbrechen"),lambda:self.close_overlay(False)))
+        def done(ok):
+            if not ok:
+                return
+            if action[0]=="rename":
+                self.edit_person(p)
+            elif action[0]=="active":
+                self.question("Änderung bestätigen?",lambda:self.call(
+                    "person.active",{"examiner":p["id"],"active":not p["active"],"confirmed":True},
+                    lambda _:self.refresh_people()))
+        self.open_overlay(pane,done)
 
     def choose_person(self,p):
-        self.call("person.pick",dict(self.ref(),examiner=p["id"]),lambda _:self.route("work"))
+        self.call("person.pick",dict(self.ref(),examiner=p["id"]),lambda _:self.go_back())
 
     def edit_person(self,p):
         self.enter_text("Prüfperson",p.get("name",""),48,lambda n:self.call(
-                        "person.save",{"name":n,"examiner":p.get("id")},lambda _:self.open_people()))
+                        "person.save",{"name":n,"examiner":p.get("id")},lambda _:self.refresh_people()))
 
     def configure(self,key,value):
         self.call("settings.save",{"values":{key:value}})
@@ -1107,7 +1141,7 @@ class Surface(QWidget):
             ("WLAN","wifi",lambda:self.route("wifi")),
             ("Anzeige","display",lambda:self.route("display")),
             ("Prüfgerät","tester",lambda:self.route("tester")),
-            ("Prüfpersonen","people",self.open_people),
+            ("Prüfpersonen","people",lambda:self.open_people(manage=True)),
             ("Persönlichkeit","personality",lambda:self.route("personality")),
             ("System","system",lambda:self.route("system")),
         )

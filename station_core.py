@@ -977,7 +977,11 @@ class StationCore:
                 for row in visible_measurements(original) if row["name"]=="Kabel"]
         import_source=state.source or self.receiver.mode
         art,body=WAIT_BODY.get(import_source,WAIT_BODY["usb"])
-        return {"maintenance":monotonic()<self.update_claim_until,"format":FORMAT,"epoch":self.epoch,"sequence":self.sequence,"language":self.language,
+        try:
+            examiner_name=self.operators.active_name(self.draft.get("examiner")) if self.draft else ""
+        except ValueError:
+            examiner_name=""
+        return {"examiner_name":examiner_name,"maintenance":monotonic()<self.update_claim_until,"format":FORMAT,"epoch":self.epoch,"sequence":self.sequence,"language":self.language,
                 "settings":dict(self.config,printer_host=self.endpoint()[0],printer_port=self.endpoint()[1],tester_mode=self.receiver.mode),
                 "draft":dict(self.draft) if self.draft else None,"guide":guide,
                 "report_language":self.report_language() if self.draft else self.language,
