@@ -68,14 +68,14 @@ class QtSurfaceTests(unittest.TestCase):
         self.core.command({"op":"draft.edit","args":{"draft":owner,"previous":{"device":""},
                            "changes":{"device":"HDMI + Nextion"}}},"nextion")
         self.sync()
-        self.click("Sprache: DE")
-        self.queued()
+        self.assertFalse(any(b.text()=="Sprache: DE" for b in self.surface.findChildren(QPushButton) if b.isVisible()))
         self.click("DE / EN")
         self.queued()
-        self.assertEqual(self.core.report_language(),"en")
-        self.click("Language: EN")
-        self.queued()
-        self.assertEqual((self.core.language,self.core.report_language()),("en","de"))
+        self.assertEqual((self.core.language,self.core.report_language()),("en","en"))
+        self.assertEqual(self.surface.output_language(42),"en")
+        self.surface.toggle_output_language(42)
+        self.assertEqual(self.surface.output_language(42),"de")
+        self.assertEqual(self.surface.output_language(43),"en")
         self.assertEqual((self.core.draft["ticket"],self.core.draft["device"]),("QT-42","HDMI + Nextion"))
 
     def test_entry_has_two_direct_phase_buttons(self):

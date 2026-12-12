@@ -411,7 +411,7 @@ class StationCore:
                 FROM reports WHERE json_valid(data) ORDER BY id DESC LIMIT 80""")
             return [dict(row) for row in rows]
 
-    def queue_print(self, ident, confirmed, *, test=False):
+    def queue_print(self, ident, confirmed, *, test=False, language=None):
         if confirmed is not True:
             raise ValueError("Bitte zuerst bestätigen.")
         if "printer" in self.jobs:
@@ -422,6 +422,8 @@ class StationCore:
         if key in self.last_print:
             raise ValueError("Doppelter Druckauftrag unterdrückt.")
         report=simulate("DRUCKTEST","Epson / ESC-POS Verbindungstest",language=self.language) if test else self.get_report(ident)
+        if language is not None and not test:
+            report=dict(report,language=config.validated("language",language))
         endpoint,settings=self.endpoint(),dict(self.config)
         kind="test" if test else "print-simulation" if report["source"]=="SIMULATOR" else "print"
         self.current_print=(kind,endpoint,receipt(report,settings))
@@ -448,14 +450,19 @@ class StationCore:
             self.job("network","status",self.network.stop_hotspot)
         self.network_note="Bitte warten ..."
 
-    def report_link(self,ident):
+    def report_link(self,ident,language=None):
         if not self.base_url:
             raise ValueError("PDF-Link nicht verfügbar. Bitte erneut öffnen.")
-        key=(ident,self.base_url)
+        if language is not None:
+            language=config.validated("language",language)
+        key=(ident,self.base_url,language)
         if key not in self.links:
             if len(self.links)>=32:
                 self.links.pop(next(iter(self.links)))
-            self.links[key]=self.publisher(self.db,dict(self.get_report(ident),_download_id=ident),self.base_url)
+            report=dict(self.get_report(ident),_download_id=ident)
+            if language is not None:
+                report["language"]=language
+            self.links[key]=self.publisher(self.db,report,self.base_url)
         return self.links[key]
 
     def person(self,name,args):
@@ -657,7 +664,7 @@ class StationCore:
                     "checks":report_checks(report,self.language)}
         if op=="report.qr":
             from reportlab.graphics.barcode.qrencoder import QRCode, QRErrorCorrectLevel
-            url=self.report_link(args.get("report"))
+            url=self.report_link(args.get("report"),args.get("language"))
             qr=QRCode(None,QRErrorCorrectLevel.M)
             qr.addData(url)
             qr.make()
@@ -761,13 +768,13 @@ class StationCore:
         elif op in ("person.pick","person.save","person.active"):
             return self.person(op,args)
         elif op=="report.print":
-            return self.queue_print(args.get("report"),args.get("confirmed"))
+            return self.queue_print(args.get("report"),args.get("confirmed"),language=args.get("language"))
         elif op=="novelty.print":
             return self.novelty(args)
         elif op=="printer.test":
             return self.queue_print(None,args.get("confirmed"),test=True)
         elif op=="report.link":
-            return self.report_link(args.get("report"))
+            return self.report_link(args.get("report"),args.get("language"))
         elif op=="printer.retry":
             if args.get("confirmed") is not True or not self.failed_print or "printer" in self.jobs:
                 raise ValueError("Bitte zuerst bestätigen.")

@@ -157,6 +157,7 @@ class Surface(QWidget):
         self.report=None
         self.report_id=None
         self.loaded_report=None
+        self.output_choice=None
         self.history=[]
         self.templates=[]
         self.people=[]
@@ -614,9 +615,14 @@ class Surface(QWidget):
         item.setToolTip(value)
         return item
 
-    def toggle_report_language(self):
-        language="de" if self.state.get("report_language")=="en" else "en"
-        self.draft_action("language.report",{"language":language})
+    def output_language(self,ident):
+        if self.output_choice and self.output_choice[0]==ident:
+            return self.output_choice[1]
+        return self.state.get("language","de")
+
+    def toggle_output_language(self,ident):
+        self.output_choice=(ident,"de" if self.output_language(ident)=="en" else "en")
+        self.render()
 
     def section(self,layout,title,subtitle=""):
         layout.addWidget(label(self.t(title),role="title"))
@@ -748,10 +754,7 @@ class Surface(QWidget):
         self.section(v,"Prüfung erfassen","Geführte Prüfung" if d["mode"]=="guided" else "Direkt")
         v.addWidget(self.columns([self.field("ticket","Prüfnummer",d["ticket"],32),
                                   self.field("device","Gerätebeschreibung",d["device"],64)]))
-        v.addWidget(self.columns([
-                                  button(self.examiner_label(),self.open_people),
-                                  button(self.t("Sprache: {language}",language=self.state["report_language"].upper()),
-                                         self.toggle_report_language)]))
+        v.addWidget(button(self.examiner_label(),self.open_people))
         if self.state.get("recovery_note"):
             v.addWidget(label(self.t(self.state["recovery_note"]),role="section"))
         ref={"draft":d["id"],"version":d["version"]}
@@ -937,6 +940,7 @@ class Surface(QWidget):
 
     def open_report(self,ident):
         self.report_id=ident
+        self.output_choice=None
         self.url=""
         self.route("report")
 
@@ -973,14 +977,17 @@ class Surface(QWidget):
         notes=self.state.get("print_note")
         if notes:
             v.addWidget(label(self.t(notes),role="section"))
+        v.addWidget(button(self.t("Sprache: {language}",language=self.output_language(ident).upper()),
+                           lambda:self.toggle_output_language(ident)))
         self.actions(v,[("Beleg drucken",lambda:self.question("Beleg jetzt drucken?",lambda:
-                             self.call("report.print",{"report":ident,"confirmed":True})),True),
+                             self.call("report.print",{"report":ident,"confirmed":True,"language":self.output_language(ident)})),True),
                         ("PDF / QR-Code",lambda:self.open_download(ident),False),
                         ("Zurück",lambda:self.dismiss_report(ident),False)])
 
     def open_download(self,ident):
         self.url=""
         self.url_report=ident
+        self.download_language=self.output_language(ident)
         self.qr_requested=None
         self.route("download")
 
@@ -1007,7 +1014,7 @@ class Surface(QWidget):
             if base and getattr(self,"qr_requested",None)!=base:
                 self.qr_requested=base
                 ident=self.url_report
-                self.call("report.link",{"report":ident},lambda url:self.set_url(url,ident,base))
+                self.call("report.link",{"report":ident,"language":self.download_language},lambda url:self.set_url(url,ident,base))
             v.addWidget(label(self.t("Bitte warten ..." if base else "PDF-Link nicht verfügbar. Bitte erneut öffnen.")))
             if base:
                 v.addWidget(button(self.t("Aktualisieren"),lambda:self.open_download(self.url_report)))
@@ -1020,7 +1027,7 @@ class Surface(QWidget):
             return
         directory=Path(os.environ.get("FMI_PDF_EXPORT_DIR") or
                        QStandardPaths.writableLocation(QStandardPaths.DownloadLocation))
-        report,ident=self.report,self.url_report
+        report,ident=dict(self.report,language=self.download_language),self.url_report
         target=directory/pdf_filename(report,ident)
         self.question(self.t("PDF hier speichern? {path}",path=target),
                       lambda:setattr(self,"export_job",self.pool.submit(save_pdf,directory,report,ident)))

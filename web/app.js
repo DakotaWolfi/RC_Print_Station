@@ -287,9 +287,7 @@ function entry(d) {
         ()=>changeField("ticket","Prüfnummer",d.ticket,{maxLength:32,inputMode:"text"})),
         action(t("Gerätebeschreibung")+" · "+(d.device || t("Eingeben")),
         ()=>changeField("device","Gerätebeschreibung",d.device,{maxLength:64}))),
-        group(B("Vorlagen",templates),B("Prüfperson",()=>people("work")),
-            action(t("Sprache: {language}",{language:app.state.report_language.toUpperCase()}),
-                ()=>draft("language.report",{language:app.state.report_language==="en"?"de":"en"}))));
+        group(B("Vorlagen",templates),B("Prüfperson",()=>people("work"))));
     options(panel,"Prüfart",["Eingangsprüfung","Zwischenprüfung","Ausgangsprüfung"],d.phase,i=>edit(d,"phase",i));
     main.append(panel,group(B("Prüfung beginnen",()=>draft("exam.start"),true),
         B("Vorhandene Messung",()=>draft("review.find")),
@@ -453,6 +451,9 @@ function peopleView() {
     }
 }
 const verdicts={PASS:"BESTANDEN",FAIL:"NICHT BESTANDEN",unknown:"UNBEKANNT",partial:"UNVOLLSTÄNDIG",simulation:"SIMULATION"};
+function outputLanguage(id) {
+    return app.outputChoice?.id===id ? app.outputChoice.language : lang();
+}
 function showReport(id) {
     title("Prüfprotokoll");
     if (!id) return;
@@ -474,18 +475,21 @@ function showReport(id) {
         para([name,value,limit,result].filter(Boolean).join(" · "),kind.toLowerCase());
     }
     for(const [name,value] of r.checks) para(t(name)+" · "+value);
-    main.append(group(B("Beleg drucken",()=>confirm("Beleg jetzt drucken?",()=>cmd("report.print",{report:id,confirmed:true})),true),
+    main.append(group(action(t("Sprache: {language}",{language:outputLanguage(id).toUpperCase()}),()=>{
+        app.outputChoice={id,language:outputLanguage(id)==="en"?"de":"en"};render();
+    })));
+    main.append(group(B("Beleg drucken",()=>confirm("Beleg jetzt drucken?",()=>cmd("report.print",{report:id,confirmed:true,language:outputLanguage(id)})),true),
         B("PDF / QR-Code",()=>openPDF(id))));
     for (const message of [app.state.print_note]) { if(message) para(t(message)); }
 }
 function openPDF(id) {
-    app.pdf=null;app.pdfId=id;app.showReportQR=false;
+    app.pdf=null;app.pdfId=id;app.pdfLanguage=outputLanguage(id);app.showReportQR=false;
     navigate("download");
     loadPDF();
 }
 function loadPDF() {
     const id=app.pdfId, base=app.state.download_base;
-    cmd("report.qr",{report:id},{done:qr=>{
+    cmd("report.qr",{report:id,language:app.pdfLanguage},{done:qr=>{
         if(app.view==="download"&&app.pdfId===id&&app.state.download_base===base) app.pdf=qr;
     }});
 }
