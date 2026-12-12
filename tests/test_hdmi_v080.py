@@ -94,6 +94,26 @@ class QtSurfaceTests(unittest.TestCase):
         self.queued()
         self.assertEqual(self.core.draft["phase"],0)
 
+    def test_protection_symbol_selects_class(self):
+        self.click("Geführte Prüfung")
+        self.queued()
+        self.surface.edit("ticket","","QT-CLASS")
+        self.queued()
+        self.surface.edit("device","","Testgerät")
+        self.queued()
+        self.click("Prüfung beginnen")
+        self.queued()
+        self.click("Ohne Befund")
+        self.queued()
+        self.assertEqual(self.core.guide.step,"kind")
+        self.assertTrue(any(b.text()=="Schutzklasse I" for b in self.surface.findChildren(QPushButton) if b.isVisible()))
+        picture=next(b for b in self.surface.findChildren(QPushButton)
+                     if b.accessibleName()=="Schutzklasse II · key_ii" and b.isVisible())
+        QTest.mouseClick(picture,Qt.LeftButton)
+        self.queued()
+        self.assertEqual(self.core.guide.procedure,"II")
+        self.assertEqual(self.core.guide.step,"connect2")
+
     def test_reflow_at_four_sizes_and_wraps_long_input(self):
         self.core.command({"op":"draft.new","args":{"mode":"direct"}})
         self.sync()

@@ -789,6 +789,16 @@ class Surface(QWidget):
             row.setContentsMargins(0,0,0,0)
             if art:
                 image=self.art(art,card=True)
+                if g["step"]=="kind" and art in ("key_i","key_ii"):
+                    index={"key_i":0,"key_ii":1}[art]
+                    picture=QPushButton()
+                    picture.setIcon(QIcon(image.pixmap()))
+                    picture.setIconSize(image.pixmap().size())
+                    picture.setMinimumSize(image.pixmap().size()+QSize(24,18))
+                    picture.setAccessibleName(self.t(g["choices"][index])+" · "+art)
+                    picture.clicked.connect(lambda checked=False,i=index:
+                        self.call("guide.choose",dict(ref,choice=i,step=g["step"])))
+                    image=picture
                 row.addWidget(image)
             copy=QVBoxLayout()
             copy.addWidget(label(self.t(title),role="section"))
