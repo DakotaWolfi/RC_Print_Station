@@ -750,7 +750,7 @@ class Surface(QWidget):
                                   self.field("device","Gerätebeschreibung",d["device"],64)]))
         v.addWidget(self.columns([
                                   button(self.examiner_label(),self.open_people),
-                                  button(self.t("Bericht: {language}",language=self.state["report_language"].upper()),
+                                  button(self.t("Sprache: {language}",language=self.state["report_language"].upper()),
                                          self.toggle_report_language)]))
         if self.state.get("recovery_note"):
             v.addWidget(label(self.t(self.state["recovery_note"]),role="section"))

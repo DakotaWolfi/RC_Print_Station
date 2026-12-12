@@ -923,5 +923,6 @@
   "Nicht ausgewählt": "Not selected",
   "Prüfpersonen verwalten": "Manage examiners",
   "Inaktiv": "Inactive",
-  "Fertig": "Done"
+  "Fertig": "Done",
+  "Sprache: {language}": "Language: {language}"
 }
