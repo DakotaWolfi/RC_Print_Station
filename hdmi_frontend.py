@@ -65,7 +65,7 @@ class TouchButton(QPushButton):
         self.setSizePolicy(policy)
 
     def heightForWidth(self,width):
-        inset=52 if not self.icon().isNull() else 22
+        inset=self.iconSize().width()+28 if not self.icon().isNull() else 22
         rect=self.fontMetrics().boundingRect(QRect(0,0,max(12,width-inset),1000),Qt.TextWordWrap,self.text())
         return max(48,rect.height()+16)
 
@@ -83,8 +83,9 @@ class TouchButton(QPushButton):
         icon=self.icon()
         inset=10
         if not icon.isNull():
-            painter.drawPixmap(13,(self.height()-23)//2,icon.pixmap(QSize(23,23)))
-            inset=42
+            size=self.iconSize()
+            painter.drawPixmap(10,(self.height()-size.height())//2,icon.pixmap(size))
+            inset=size.width()+18
         painter.drawText(self.rect().adjusted(inset,4,-10,-4),Qt.AlignCenter|Qt.TextWordWrap,self.text())
 
 
@@ -784,6 +785,18 @@ class Surface(QWidget):
         cards=[]
         horizontal=self.width()>=760
         for art,title,body in g.get("rows",()):
+            if g["step"]=="kind":
+                index={"Klasse I":0,"Klasse II":1,"Klasse III":2,"Leitung":3}.get(title)
+                if index is not None:
+                    item=button(self.t(title)+"\n"+self.t(body),
+                                lambda i=index:self.call("guide.choose",dict(ref,choice=i,step=g["step"])))
+                    item.setMinimumHeight(100)
+                    if art:
+                        item.setIcon(QIcon(self.art(art,card=True).pixmap()))
+                        item.setIconSize(QSize(64,64))
+                    item.setAccessibleName(self.t(g["choices"][index]))
+                    cards.append(item)
+                    continue
             card=QWidget()
             row=QVBoxLayout(card) if horizontal else QHBoxLayout(card)
             row.setContentsMargins(0,0,0,0)
@@ -819,6 +832,8 @@ class Surface(QWidget):
                     lambda n:choose(indices[n])),False))
                 self.actions(v,actions,limit=3)
                 v.addWidget(label(self.t("Während der Messung warten. Danach Ergebnis oder Meldung wählen."),role="muted"))
+            elif g["step"]=="kind":
+                self.actions(v,[(g["choices"][4],lambda:choose(4),False)])
             else:
                 self.actions(v,[(choice,lambda i=i:choose(i),i==0)
                                 for i,choice in enumerate(g["choices"])],limit=3)
