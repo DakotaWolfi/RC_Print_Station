@@ -69,6 +69,8 @@ section{{background:#1d2c3a;border-radius:12px;padding:20px;margin:20px 0}}input
 <label><input type="checkbox" name="graphic" {check}> {t('Grafischer Briefkopf')}</label>
 <label>{t('Papiertransport vor Schnitt (mm)')} <input type="number" name="feed" min="0" max="100" value="{s['feed_mm']}" required></label>
 <label>{t('Druckdichte (nur bei bestätigter GS ( K Unterstützung)')} <select name="density">{density_options}</select></label>
+<label>{t('Prüfgerät')} <input name="tester_model" maxlength="64" required value="{esc(s['tester_model'])}"></label>
+<label>{t('Seriennummer')} <input name="tester_serial" maxlength="64" required value="{esc(s['tester_serial'])}"></label>
 <button name="action" value="save">{t('Speichern')}</button></form><small>{t('Ab dem nächsten Druckauftrag wirksam.')}</small></section></html>"""
             data=body.encode()
             self.send_response(200)
@@ -100,7 +102,7 @@ section{{background:#1d2c3a;border-radius:12px;padding:20px;margin:20px 0}}input
                     self.send_error(403); return
                 action=val("action")
                 if action=="save":
-                    save_config(dict(graphic="graphic" in d,feed_mm=int(val("feed")),density=val("density")))
+                    save_config(dict(graphic="graphic" in d,feed_mm=int(val("feed")),density=val("density"),tester_model=val("tester_model"),tester_serial=val("tester_serial")))
                     message="Belegeinstellungen gespeichert."
                 elif action=="scan":
                     nm("device","wifi","rescan","ifname",args.interface)

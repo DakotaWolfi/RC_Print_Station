@@ -9,6 +9,7 @@ import sqlite3
 from benning_csv import ImportErrorDetail, parse_csv
 from benning_rs232 import parse_printout
 from i18n import locale
+from station_config import load as station_settings
 from operator_store import SCHEMA as OPERATOR_SCHEMA, record_use
 
 PHASES=("Eingangsprüfung","Zwischenprüfung","Ausgangsprüfung")
@@ -201,6 +202,9 @@ class Measurements:
                     "created":now(),"language":locale(language),"verdict":record["verdict"],"measurements":record["measurements"],
                     "record":record,"record_id":row["id"],"imported":row["imported"],
                     "import_source":row["source"],"import_batch":selection["batch"]}
+            settings=station_settings()
+            report["tester_model"]=settings["tester_model"]
+            report["tester_serial"]=settings["tester_serial"]
             if measurement_source:
                 report["measurement_confirmation"]=measurement_source
             if examination:

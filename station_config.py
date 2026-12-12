@@ -9,11 +9,13 @@ import tempfile
 CONFIG = Path.home()/".config"/"rc-printstation"/"receipt.json"
 PRINTER_HOST = "169.254.25.23"
 PRINTER_PORT = 9100
-DEFAULTS = dict(language="de", professional=False, graphic=True, feed_mm=45, density="default", brightness=100, standby=0)
+DEFAULTS = dict(language="de", professional=False, graphic=True, feed_mm=45, density="default", brightness=100, standby=0, tester_model="BENNING ST 725", tester_serial="48S-0903")
 DENSITIES = {"default": None, "light": 255, "dark": 1}
 
 
 def validated(key, value):
+    if key in ("tester_model", "tester_serial") and isinstance(value,str) and 0 < len(value.strip()) <= 64 and value.isprintable():
+        return value.strip()
     if key == "tester_mode" and value in ("auto","usb","rs232","file","simulation"):
         return value
     if key == "language" and value in ("de","en"):

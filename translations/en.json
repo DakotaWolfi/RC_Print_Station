@@ -691,7 +691,7 @@
   "Einstellungen": "Settings",
   "Prüfung fortsetzen": "Resume test",
   "Anzeige": "Display",
-  "Prüfgerät": "Tester",
+  "Prüfgerät": "Test instrument",
   "Prüfpersonen": "Examiners",
   "Persönlichkeit": "Personality",
   "System": "System",
@@ -918,5 +918,6 @@
   "Software-Update wird vorbereitet …": "Preparing software update …",
   "FLAG-Scheinwerfer": "FLAG searchlight",
   "Zeitmaschine": "Time machine",
-  "Wolfs-Awoo-Verstärker": "Wolf awoo amplifier"
+  "Wolfs-Awoo-Verstärker": "Wolf awoo amplifier",
+  "Seriennummer": "Serial number"
 }

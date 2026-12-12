@@ -83,6 +83,7 @@ def selected_fields(report,language=None):
                     ("BENNING-Prüfart", review_type(matched,language))) if matched else ()
     return tuple((label,value) for label,value in (
         ("Prüfnummer",report.get("ticket")),("Gerät",report.get("device")),
+        ("Prüfgerät",report.get("tester_model")),("Seriennummer",report.get("tester_serial")),
         ("Speicherplatz",record.get("slot")),("Prüfart",tr(language,report.get("phase",""))),
         ("Tester-Prüfdatum",tester_date(record,language)),
         ("Schutzklasse",protection_class(record.get("protection_class"),language)),
