@@ -288,7 +288,7 @@ function entry(d) {
         action(t("Gerätebeschreibung")+" · "+(d.device || t("Eingeben")),
         ()=>changeField("device","Gerätebeschreibung",d.device,{maxLength:64}))),
         group(B("Vorlagen",templates),B("Prüfperson",()=>people("work")),
-            action(t("Bericht: {language}",{language:app.state.report_language.toUpperCase()}),
+            action(t("Sprache: {language}",{language:app.state.report_language.toUpperCase()}),
                 ()=>draft("language.report",{language:app.state.report_language==="en"?"de":"en"}))));
     options(panel,"Prüfart",["Eingangsprüfung","Zwischenprüfung","Ausgangsprüfung"],d.phase,i=>edit(d,"phase",i));
     main.append(panel,group(B("Prüfung beginnen",()=>draft("exam.start"),true),
