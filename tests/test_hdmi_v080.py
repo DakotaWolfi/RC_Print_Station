@@ -78,6 +78,22 @@ class QtSurfaceTests(unittest.TestCase):
         self.assertEqual((self.core.language,self.core.report_language()),("en","de"))
         self.assertEqual((self.core.draft["ticket"],self.core.draft["device"]),("QT-42","HDMI + Nextion"))
 
+    def test_entry_has_two_direct_phase_buttons(self):
+        self.click("Geführte Prüfung")
+        self.queued()
+        visible={b.text():b for b in self.surface.findChildren(QPushButton) if b.isVisible()}
+        self.assertIn("Eingangsprüfung",visible)
+        self.assertIn("Ausgangsprüfung",visible)
+        self.assertNotIn("Zwischenprüfung",visible)
+        self.assertTrue(visible["Eingangsprüfung"].property("primary"))
+        self.assertGreaterEqual(visible["Ausgangsprüfung"].minimumHeight(),76)
+        self.click("Ausgangsprüfung")
+        self.queued()
+        self.assertEqual(self.core.draft["phase"],2)
+        self.click("Eingangsprüfung")
+        self.queued()
+        self.assertEqual(self.core.draft["phase"],0)
+
     def test_reflow_at_four_sizes_and_wraps_long_input(self):
         self.core.command({"op":"draft.new","args":{"mode":"direct"}})
         self.sync()

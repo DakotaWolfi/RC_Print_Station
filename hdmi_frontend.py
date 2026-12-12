@@ -754,9 +754,16 @@ class Surface(QWidget):
         if self.state.get("recovery_note"):
             v.addWidget(label(self.t(self.state["recovery_note"]),role="section"))
         ref={"draft":d["id"],"version":d["version"]}
-        phase_label=self.t("Prüfart")+" · "+self.t(PHASES[d["phase"]])
-        v.addWidget(button(phase_label,lambda:self.select("Prüfart",PHASES,d["phase"],
-                                      lambda n:self.edit("phase",d["phase"],n,ref))))
+        v.addWidget(label(self.t("Prüfart"),role="section"))
+        phase_buttons=[]
+        for name in ("Eingangsprüfung","Ausgangsprüfung"):
+            index=PHASES.index(name)
+            item=button(self.t(name),
+                        lambda n=index:self.edit("phase",d["phase"],n,ref),
+                        primary=d["phase"]==index)
+            item.setMinimumHeight(76)
+            phase_buttons.append(item)
+        v.addWidget(self.columns(phase_buttons))
         self.actions(v,[("Prüfung beginnen",lambda:self.draft_action("exam.start"),True),
                         ("Vorhandene Messung",lambda:self.draft_action("review.find"),False),
                         ("Entwurf verwerfen",lambda:self.question("Entwurf verwerfen?",
